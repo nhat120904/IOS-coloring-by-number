@@ -1,0 +1,737 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 63;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0F709AD3E67C1CF29B286CBC /* VarmetaColoringUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C7A9C2CDD07D75564509BE1 /* VarmetaColoringUITests.swift */; };
+		18A780A9251B4590B9F87A01 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A780A8251B4590B9F87A01 /* APIClient.swift */; };
+		28FAE00D4047C7355F453746 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15CEED36A01E114ADA6F84FA /* SharedComponents.swift */; };
+		359E39C265E4EE956BCF23D1 /* ArtworkRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 890E19F9250A5C365BF5ED53 /* ArtworkRepository.swift */; };
+		38D7E892A7CD62ECB8BD8D83 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6551DF606C1650A20F11BE5 /* AppTheme.swift */; };
+		3CAF5DE0F0E50321ABE49BCB /* VarmetaColoringUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1994786835E16EA3BB8207 /* VarmetaColoringUnitTests.swift */; };
+		5DFA194126ECCB779550E6EB /* ColoringEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4B00C2270B009980BD7AFA /* ColoringEngine.swift */; };
+		5E69AB1F5C3B4C63A6970AA8 /* ColoringSessionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E69AB1E5C3B4C63A6970AA8 /* ColoringSessionService.swift */; };
+		625B379EDB95572D52AD0ADE /* ProfileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87A3E9520E7B62E7DCD4DA8 /* ProfileViews.swift */; };
+		6A6E78E77027A83421F3B9C7 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71FD2C15CAE057DCC060FA30 /* Extensions.swift */; };
+		7E03A83D8E5546634D1E7953 /* AppLocalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44CC28D7CCEC9B154519CDE6 /* AppLocalizer.swift */; };
+		9EDAC22C685B0CEA308F26A4 /* LaunchFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6A3886CE539CAE7AA4A7A87 /* LaunchFlow.swift */; };
+		B4EA18C416E73FD4D1F90BE2 /* SearchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 560FFBE60508DA6E8758BD35 /* SearchViews.swift */; };
+		C3E65841C000D9C8E4498853 /* AppModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8767FF839228B991E2556278 /* AppModels.swift */; };
+		C5E277A4A0F1E2838F773549 /* AppCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4473E61509C609264F98930 /* AppCoordinator.swift */; };
+		CBD909FD1EA4CB92AE8B8F51 /* Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4F615250C8187028A308D6 /* Services.swift */; };
+		D25F4F7A40353761BF030DF2 /* ArtworkViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06D0CD7216F934607384BDF3 /* ArtworkViews.swift */; };
+		E91A2D6447453D0EB493F575 /* ArtworkRendering.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2BDD53A287E9C19E0FC9CF2 /* ArtworkRendering.swift */; };
+		E9C589D0AFC8E954167C7CAD /* VarmetaColoringApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FB32A4E0175A8FC6129DB81 /* VarmetaColoringApp.swift */; };
+		F2E61FF86ECB5AE1B5DC9178 /* LibraryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02648FD1BAB1CA7D29005275 /* LibraryViews.swift */; };
+		F38A35C6551D68CD9830547B /* SeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EC205D3678CEB9E4930160E /* SeedData.swift */; };
+		F9DD5E824BC8AFAADD81FD5A /* WorksViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10F866E8A65CE37061D3C47D /* WorksViews.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		30634BDBF3275CAA1802E0CD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 39EAAD878C95FD872E923BD5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FB77AD60B31BD667B3CA4F24;
+			remoteInfo = VarmetaColoring;
+		};
+		CD5FF10B49BFD59C83684D24 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 39EAAD878C95FD872E923BD5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FB77AD60B31BD667B3CA4F24;
+			remoteInfo = VarmetaColoring;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		02648FD1BAB1CA7D29005275 /* LibraryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryViews.swift; sourceTree = "<group>"; };
+		06D0CD7216F934607384BDF3 /* ArtworkViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkViews.swift; sourceTree = "<group>"; };
+		10F866E8A65CE37061D3C47D /* WorksViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorksViews.swift; sourceTree = "<group>"; };
+		15CEED36A01E114ADA6F84FA /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
+		18A780A8251B4590B9F87A01 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		2FB32A4E0175A8FC6129DB81 /* VarmetaColoringApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VarmetaColoringApp.swift; sourceTree = "<group>"; };
+		3B1994786835E16EA3BB8207 /* VarmetaColoringUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VarmetaColoringUnitTests.swift; sourceTree = "<group>"; };
+		44CC28D7CCEC9B154519CDE6 /* AppLocalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLocalizer.swift; sourceTree = "<group>"; };
+		4C5705FFFAFC4655479C3437 /* VarmetaColoringUnitTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VarmetaColoringUnitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4C7A9C2CDD07D75564509BE1 /* VarmetaColoringUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VarmetaColoringUITests.swift; sourceTree = "<group>"; };
+		560FFBE60508DA6E8758BD35 /* SearchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViews.swift; sourceTree = "<group>"; };
+		5E69AB1E5C3B4C63A6970AA8 /* ColoringSessionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColoringSessionService.swift; sourceTree = "<group>"; };
+		71FD2C15CAE057DCC060FA30 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
+		7EC205D3678CEB9E4930160E /* SeedData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedData.swift; sourceTree = "<group>"; };
+		8767FF839228B991E2556278 /* AppModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModels.swift; sourceTree = "<group>"; };
+		890E19F9250A5C365BF5ED53 /* ArtworkRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkRepository.swift; sourceTree = "<group>"; };
+		A6551DF606C1650A20F11BE5 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		B87A3E9520E7B62E7DCD4DA8 /* ProfileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileViews.swift; sourceTree = "<group>"; };
+		B96D8B8F2E1CFB9B20475270 /* VarmetaColoring.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VarmetaColoring.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4473E61509C609264F98930 /* AppCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCoordinator.swift; sourceTree = "<group>"; };
+		CBA4627C88B94918210915A2 /* VarmetaColoringUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VarmetaColoringUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DE4B00C2270B009980BD7AFA /* ColoringEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColoringEngine.swift; sourceTree = "<group>"; };
+		E2BDD53A287E9C19E0FC9CF2 /* ArtworkRendering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkRendering.swift; sourceTree = "<group>"; };
+		ED4F615250C8187028A308D6 /* Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Services.swift; sourceTree = "<group>"; };
+		F6A3886CE539CAE7AA4A7A87 /* LaunchFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchFlow.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0062FBFE3A097AA328D2C5F7 /* VarmetaColoringApp */ = {
+			isa = PBXGroup;
+			children = (
+				C96DF57B65ACD2248B72AF9A /* Sources */,
+				4B90CE577C0506E6BD5BFFB9 /* Tests */,
+			);
+			path = VarmetaColoringApp;
+			sourceTree = "<group>";
+		};
+		012D8D6E794DFA6AAC14C43F /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				8767FF839228B991E2556278 /* AppModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		1F98C51E9FA2A676F3081C30 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				15CEED36A01E114ADA6F84FA /* SharedComponents.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		3510E652E74EC768297070BC /* App */ = {
+			isa = PBXGroup;
+			children = (
+				C4473E61509C609264F98930 /* AppCoordinator.swift */,
+				2FB32A4E0175A8FC6129DB81 /* VarmetaColoringApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		3C270363023F4E2B4721F063 = {
+			isa = PBXGroup;
+			children = (
+				0062FBFE3A097AA328D2C5F7 /* VarmetaColoringApp */,
+				EEB5381DE9642B44C8F633D5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3E4AB279889612DB2A213205 /* Launch */ = {
+			isa = PBXGroup;
+			children = (
+				F6A3886CE539CAE7AA4A7A87 /* LaunchFlow.swift */,
+			);
+			path = Launch;
+			sourceTree = "<group>";
+		};
+		4B90CE577C0506E6BD5BFFB9 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				8BC00BE577F6BBEF40FBA97B /* UI */,
+				52AC5C05030EA09B00345949 /* Unit */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		52AC5C05030EA09B00345949 /* Unit */ = {
+			isa = PBXGroup;
+			children = (
+				3B1994786835E16EA3BB8207 /* VarmetaColoringUnitTests.swift */,
+			);
+			path = Unit;
+			sourceTree = "<group>";
+		};
+		6B882A0F0D6B34C2145E45D7 /* SharedUI */ = {
+			isa = PBXGroup;
+			children = (
+				1F98C51E9FA2A676F3081C30 /* Components */,
+				749A41EC380E253507BEF0E7 /* Theme */,
+			);
+			path = SharedUI;
+			sourceTree = "<group>";
+		};
+		7293316BBBADE257A9FE03E3 /* Library */ = {
+			isa = PBXGroup;
+			children = (
+				02648FD1BAB1CA7D29005275 /* LibraryViews.swift */,
+			);
+			path = Library;
+			sourceTree = "<group>";
+		};
+		749A41EC380E253507BEF0E7 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				A6551DF606C1650A20F11BE5 /* AppTheme.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		7B279D51887BD7D424080BF3 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				18A780A8251B4590B9F87A01 /* APIClient.swift */,
+				5E69AB1E5C3B4C63A6970AA8 /* ColoringSessionService.swift */,
+				ED4F615250C8187028A308D6 /* Services.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		8B5A5751932606F38D7C8272 /* Repositories */ = {
+			isa = PBXGroup;
+			children = (
+				890E19F9250A5C365BF5ED53 /* ArtworkRepository.swift */,
+				7EC205D3678CEB9E4930160E /* SeedData.swift */,
+			);
+			path = Repositories;
+			sourceTree = "<group>";
+		};
+		8BC00BE577F6BBEF40FBA97B /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				4C7A9C2CDD07D75564509BE1 /* VarmetaColoringUITests.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		8C47FB06BDC4E890E9A229BD /* Search */ = {
+			isa = PBXGroup;
+			children = (
+				560FFBE60508DA6E8758BD35 /* SearchViews.swift */,
+			);
+			path = Search;
+			sourceTree = "<group>";
+		};
+		A2D2F4B9B624BD5289C65CBA /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				B87A3E9520E7B62E7DCD4DA8 /* ProfileViews.swift */,
+			);
+			path = Profile;
+			sourceTree = "<group>";
+		};
+		BEADA55F510E8F593766A5B5 /* Works */ = {
+			isa = PBXGroup;
+			children = (
+				10F866E8A65CE37061D3C47D /* WorksViews.swift */,
+			);
+			path = Works;
+			sourceTree = "<group>";
+		};
+		C0B93EC4C3525E9AEAA7A449 /* Engine */ = {
+			isa = PBXGroup;
+			children = (
+				DE4B00C2270B009980BD7AFA /* ColoringEngine.swift */,
+			);
+			path = Engine;
+			sourceTree = "<group>";
+		};
+		C383400EAA04F3CBF01FCB84 /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				44CC28D7CCEC9B154519CDE6 /* AppLocalizer.swift */,
+				71FD2C15CAE057DCC060FA30 /* Extensions.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		C96DF57B65ACD2248B72AF9A /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				3510E652E74EC768297070BC /* App */,
+				C9EA701C772A30BB0912460A /* Core */,
+				FD73B1B957B90920CFE69D90 /* Features */,
+				6B882A0F0D6B34C2145E45D7 /* SharedUI */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		C9EA701C772A30BB0912460A /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				C0B93EC4C3525E9AEAA7A449 /* Engine */,
+				012D8D6E794DFA6AAC14C43F /* Models */,
+				8B5A5751932606F38D7C8272 /* Repositories */,
+				7B279D51887BD7D424080BF3 /* Services */,
+				C383400EAA04F3CBF01FCB84 /* Support */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		E2E3957A2E224179881D3562 /* Artwork */ = {
+			isa = PBXGroup;
+			children = (
+				E2BDD53A287E9C19E0FC9CF2 /* ArtworkRendering.swift */,
+				06D0CD7216F934607384BDF3 /* ArtworkViews.swift */,
+			);
+			path = Artwork;
+			sourceTree = "<group>";
+		};
+		EEB5381DE9642B44C8F633D5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B96D8B8F2E1CFB9B20475270 /* VarmetaColoring.app */,
+				CBA4627C88B94918210915A2 /* VarmetaColoringUITests.xctest */,
+				4C5705FFFAFC4655479C3437 /* VarmetaColoringUnitTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FD73B1B957B90920CFE69D90 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				E2E3957A2E224179881D3562 /* Artwork */,
+				3E4AB279889612DB2A213205 /* Launch */,
+				7293316BBBADE257A9FE03E3 /* Library */,
+				A2D2F4B9B624BD5289C65CBA /* Profile */,
+				8C47FB06BDC4E890E9A229BD /* Search */,
+				BEADA55F510E8F593766A5B5 /* Works */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4042FF9961086F87D8E275D2 /* VarmetaColoringUnitTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 20EEF76FD79C6DE4AD1FEF6A /* Build configuration list for PBXNativeTarget "VarmetaColoringUnitTests" */;
+			buildPhases = (
+				7B3E42689670B59DD9AE69EE /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7E6B4C4E4AB96B42207D999B /* PBXTargetDependency */,
+			);
+			name = VarmetaColoringUnitTests;
+			packageProductDependencies = (
+			);
+			productName = VarmetaColoringUnitTests;
+			productReference = 4C5705FFFAFC4655479C3437 /* VarmetaColoringUnitTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		EEBF222223B16053E2116A95 /* VarmetaColoringUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EECAF21E01AFC4C0B0E8DDC5 /* Build configuration list for PBXNativeTarget "VarmetaColoringUITests" */;
+			buildPhases = (
+				16E5E2B5F46AE6F9152FED97 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				559E3D330436A37542872F20 /* PBXTargetDependency */,
+			);
+			name = VarmetaColoringUITests;
+			packageProductDependencies = (
+			);
+			productName = VarmetaColoringUITests;
+			productReference = CBA4627C88B94918210915A2 /* VarmetaColoringUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		FB77AD60B31BD667B3CA4F24 /* VarmetaColoring */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AE939807A763169B918A69A7 /* Build configuration list for PBXNativeTarget "VarmetaColoring" */;
+			buildPhases = (
+				AFDA6B9ED578E94EACA9032D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VarmetaColoring;
+			packageProductDependencies = (
+			);
+			productName = VarmetaColoring;
+			productReference = B96D8B8F2E1CFB9B20475270 /* VarmetaColoring.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		39EAAD878C95FD872E923BD5 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					EEBF222223B16053E2116A95 = {
+						TestTargetID = FB77AD60B31BD667B3CA4F24;
+					};
+					FB77AD60B31BD667B3CA4F24 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 908CB0F476048303D0B3321A /* Build configuration list for PBXProject "VarmetaColoring" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3C270363023F4E2B4721F063;
+			minimizedProjectReferenceProxies = 1;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FB77AD60B31BD667B3CA4F24 /* VarmetaColoring */,
+				EEBF222223B16053E2116A95 /* VarmetaColoringUITests */,
+				4042FF9961086F87D8E275D2 /* VarmetaColoringUnitTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		16E5E2B5F46AE6F9152FED97 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0F709AD3E67C1CF29B286CBC /* VarmetaColoringUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7B3E42689670B59DD9AE69EE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3CAF5DE0F0E50321ABE49BCB /* VarmetaColoringUnitTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AFDA6B9ED578E94EACA9032D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5E277A4A0F1E2838F773549 /* AppCoordinator.swift in Sources */,
+				7E03A83D8E5546634D1E7953 /* AppLocalizer.swift in Sources */,
+				C3E65841C000D9C8E4498853 /* AppModels.swift in Sources */,
+				38D7E892A7CD62ECB8BD8D83 /* AppTheme.swift in Sources */,
+				E91A2D6447453D0EB493F575 /* ArtworkRendering.swift in Sources */,
+				359E39C265E4EE956BCF23D1 /* ArtworkRepository.swift in Sources */,
+				D25F4F7A40353761BF030DF2 /* ArtworkViews.swift in Sources */,
+				5DFA194126ECCB779550E6EB /* ColoringEngine.swift in Sources */,
+				18A780A9251B4590B9F87A01 /* APIClient.swift in Sources */,
+				5E69AB1F5C3B4C63A6970AA8 /* ColoringSessionService.swift in Sources */,
+				6A6E78E77027A83421F3B9C7 /* Extensions.swift in Sources */,
+				9EDAC22C685B0CEA308F26A4 /* LaunchFlow.swift in Sources */,
+				F2E61FF86ECB5AE1B5DC9178 /* LibraryViews.swift in Sources */,
+				625B379EDB95572D52AD0ADE /* ProfileViews.swift in Sources */,
+				B4EA18C416E73FD4D1F90BE2 /* SearchViews.swift in Sources */,
+				F38A35C6551D68CD9830547B /* SeedData.swift in Sources */,
+				CBD909FD1EA4CB92AE8B8F51 /* Services.swift in Sources */,
+				28FAE00D4047C7355F453746 /* SharedComponents.swift in Sources */,
+				E9C589D0AFC8E954167C7CAD /* VarmetaColoringApp.swift in Sources */,
+				F9DD5E824BC8AFAADD81FD5A /* WorksViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		559E3D330436A37542872F20 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FB77AD60B31BD667B3CA4F24 /* VarmetaColoring */;
+			targetProxy = 30634BDBF3275CAA1802E0CD /* PBXContainerItemProxy */;
+		};
+		7E6B4C4E4AB96B42207D999B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FB77AD60B31BD667B3CA4F24 /* VarmetaColoring */;
+			targetProxy = CD5FF10B49BFD59C83684D24 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		270AEE004D99255EFEE831DF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"VarmetaColoringApp/Resources\"";
+				DEVELOPMENT_TEAM = T8887CPCNZ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Huely;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save your finished artwork to Photos.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.varmeta.huely;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		7E3B4948D56506A2190CBFAA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.varmeta.huely.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VarmetaColoring.app/VarmetaColoring";
+			};
+			name = Debug;
+		};
+		9F3D66A9ADF8C17A5CE91B70 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.varmeta.huely.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/VarmetaColoring.app/VarmetaColoring";
+			};
+			name = Release;
+		};
+		A841DB8BE959B424E637DE12 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"VarmetaColoringApp/Resources\"";
+				DEVELOPMENT_TEAM = T8887CPCNZ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Huely;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save your finished artwork to Photos.";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.varmeta.huely;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		CC5B3A675026C0D8647768F0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.1;
+			};
+			name = Debug;
+		};
+		E901EE09751560BDC4371162 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.varmeta.huely.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = VarmetaColoring;
+			};
+			name = Release;
+		};
+		EB5E765263BE0C10CDFB415A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.varmeta.huely.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = VarmetaColoring;
+			};
+			name = Debug;
+		};
+		EFF5D0125A5C2B1BFC15ED9C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		20EEF76FD79C6DE4AD1FEF6A /* Build configuration list for PBXNativeTarget "VarmetaColoringUnitTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E3B4948D56506A2190CBFAA /* Debug */,
+				9F3D66A9ADF8C17A5CE91B70 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		908CB0F476048303D0B3321A /* Build configuration list for PBXProject "VarmetaColoring" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CC5B3A675026C0D8647768F0 /* Debug */,
+				EFF5D0125A5C2B1BFC15ED9C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AE939807A763169B918A69A7 /* Build configuration list for PBXNativeTarget "VarmetaColoring" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A841DB8BE959B424E637DE12 /* Debug */,
+				270AEE004D99255EFEE831DF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EECAF21E01AFC4C0B0E8DDC5 /* Build configuration list for PBXNativeTarget "VarmetaColoringUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EB5E765263BE0C10CDFB415A /* Debug */,
+				E901EE09751560BDC4371162 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 39EAAD878C95FD872E923BD5 /* Project object */;
+}

@@ -1,0 +1,317 @@
+import Foundation
+
+private struct StringCatalog: Decodable {
+    let sourceLanguage: String
+    let strings: [String: StringCatalogEntry]
+}
+
+private struct StringCatalogEntry: Decodable {
+    let localizations: [String: StringCatalogLocalization]?
+}
+
+private struct StringCatalogLocalization: Decodable {
+    let stringUnit: StringCatalogUnit?
+}
+
+private struct StringCatalogUnit: Decodable {
+    let value: String
+}
+
+enum AppLocalizer {
+    private static var currentLanguageCode = "en"
+    private static let fallbackCatalog: [String: [String: String]] = [
+        "action.apply_filters": ["en": "Apply filters", "vi": "Áp dụng bộ lọc"],
+        "action.browse": ["en": "Browse artworks", "vi": "Khám phá tranh"],
+        "action.cancel": ["en": "Cancel", "vi": "Hủy"],
+        "action.clear": ["en": "Clear", "vi": "Xóa"],
+        "action.continue": ["en": "Continue", "vi": "Tiếp tục"],
+        "action.delete": ["en": "Delete", "vi": "Xóa"],
+        "action.go_premium": ["en": "Go Premium", "vi": "Nâng cấp Premium"],
+        "action.gallery": ["en": "Go to gallery", "vi": "Đến thư viện tranh"],
+        "action.next": ["en": "Next", "vi": "Tiếp theo"],
+        "action.palette": ["en": "Palette", "vi": "Bảng màu"],
+        "action.reset": ["en": "Reset", "vi": "Đặt lại"],
+        "action.resume": ["en": "Resume", "vi": "Tiếp tục tô"],
+        "action.retry": ["en": "Retry", "vi": "Thử lại"],
+        "action.save": ["en": "Save", "vi": "Lưu"],
+        "action.see_all": ["en": "See all", "vi": "Xem tất cả"],
+        "action.share": ["en": "Share", "vi": "Chia sẻ"],
+        "action.skip": ["en": "Skip", "vi": "Bỏ qua"],
+        "action.start_coloring": ["en": "Start coloring", "vi": "Bắt đầu tô"],
+        "action.undo": ["en": "Undo", "vi": "Hoàn tác"],
+        "action.upgrade": ["en": "Upgrade", "vi": "Nâng cấp"],
+        "action.use_hint": ["en": "Use hint", "vi": "Dùng gợi ý"],
+        "app.name": ["en": "Huely", "vi": "Huely"],
+        "appearance.dark": ["en": "Dark", "vi": "Tối"],
+        "appearance.light": ["en": "Light", "vi": "Sáng"],
+        "appearance.system": ["en": "System", "vi": "Theo hệ thống"],
+        "artwork.colors": ["en": "Colors", "vi": "Màu"],
+        "artwork.autumn.title": ["en": "Autumn fox", "vi": "Cáo mùa thu"],
+        "artwork.autumn.subtitle": ["en": "A cozy fox portrait wrapped in maple tones.", "vi": "Chân dung chú cáo ấm áp trong sắc lá phong."],
+        "artwork.carnival.title": ["en": "Carnival cat", "vi": "Mèo lễ hội"],
+        "artwork.carnival.subtitle": ["en": "A playful cat surrounded by confetti and carnival lights.", "vi": "Chú mèo tinh nghịch giữa pháo giấy và ánh đèn lễ hội."],
+        "artwork.desert.title": ["en": "Desert fox", "vi": "Cáo sa mạc"],
+        "artwork.desert.subtitle": ["en": "Warm dunes, soft sky, and a fox on the horizon.", "vi": "Những đụn cát ấm áp, bầu trời dịu và chú cáo nơi chân trời."],
+        "artwork.flamingo.title": ["en": "Pink flamingo", "vi": "Hồng hạc hồng"],
+        "artwork.flamingo.subtitle": ["en": "A bright tropical flamingo with calm seaside tones.", "vi": "Chú hồng hạc nhiệt đới với gam màu biển dịu mắt."],
+        "artwork.forestMandala.title": ["en": "Forest mandala", "vi": "Mandala rừng xanh"],
+        "artwork.forestMandala.subtitle": ["en": "Leafy symmetry inspired by peaceful forest walks.", "vi": "Họa tiết đối xứng lấy cảm hứng từ những tán rừng yên bình."],
+        "artwork.heron.title": ["en": "Blue heron", "vi": "Diệc xanh"],
+        "artwork.heron.subtitle": ["en": "Elegant waterside shapes with a cool blue palette.", "vi": "Những đường nét thanh thoát bên mặt nước với bảng màu xanh mát."],
+        "artwork.kyoto.title": ["en": "Kyoto garden", "vi": "Vườn Kyoto"],
+        "artwork.kyoto.subtitle": ["en": "A serene garden scene with stones, pond, and blossom tones.", "vi": "Khung cảnh vườn yên tĩnh với đá, hồ nước và sắc hoa."],
+        "artwork.moonlit.title": ["en": "Moonlit forest", "vi": "Khu rừng trăng"],
+        "artwork.moonlit.subtitle": ["en": "Mystical landscape with stars and woodland creatures.", "vi": "Phong cảnh huyền ảo với sao trời và những sinh vật trong rừng."],
+        "artwork.ocean.title": ["en": "Ocean waves", "vi": "Sóng biển"],
+        "artwork.ocean.subtitle": ["en": "Layered waves and sea spray drifting toward the shore.", "vi": "Những lớp sóng và bọt biển trôi nhẹ vào bờ."],
+        "artwork.royal.title": ["en": "Royal mandala", "vi": "Mandala hoàng gia"],
+        "artwork.royal.subtitle": ["en": "A premium mandala with jewel tones and golden rhythm.", "vi": "Mandala premium với nhịp điệu vàng và sắc màu như đá quý."],
+        "artwork.starlight.title": ["en": "Mandala starlight", "vi": "Mandala sao đêm"],
+        "artwork.starlight.subtitle": ["en": "A cosmic mandala designed for deep focus and calm.", "vi": "Mandala vũ trụ dành cho sự tập trung và thư giãn sâu."],
+        "artwork.sunflower.title": ["en": "Sunflower field", "vi": "Cánh đồng hướng dương"],
+        "artwork.sunflower.subtitle": ["en": "Sunny petals and gentle summer warmth.", "vi": "Những cánh hoa rực nắng và hơi ấm mùa hè dịu dàng."],
+        "category.animals": ["en": "Animals", "vi": "Động vật"],
+        "category.count": ["en": "%d pictures", "vi": "%d bức tranh"],
+        "category.fantasy": ["en": "Fantasy", "vi": "Kỳ ảo"],
+        "category.flowers": ["en": "Flowers", "vi": "Hoa"],
+        "category.landscapes": ["en": "Landscapes", "vi": "Phong cảnh"],
+        "category.mandalas": ["en": "Mandalas", "vi": "Mandala"],
+        "color.berry": ["en": "Berry", "vi": "Mận chín"],
+        "color.blossom": ["en": "Blossom", "vi": "Hoa nở"],
+        "color.blush": ["en": "Blush", "vi": "Hồng phấn"],
+        "color.cactus": ["en": "Cactus", "vi": "Xương rồng"],
+        "color.clay": ["en": "Clay", "vi": "Đất nung"],
+        "color.confettiBlue": ["en": "Confetti blue", "vi": "Xanh pháo giấy"],
+        "color.confettiMint": ["en": "Confetti mint", "vi": "Xanh mint lễ hội"],
+        "color.confettiOrange": ["en": "Confetti orange", "vi": "Cam pháo giấy"],
+        "color.confettiPink": ["en": "Confetti pink", "vi": "Hồng pháo giấy"],
+        "color.confettiPurple": ["en": "Confetti purple", "vi": "Tím pháo giấy"],
+        "color.confettiYellow": ["en": "Confetti yellow", "vi": "Vàng pháo giấy"],
+        "color.coral": ["en": "Coral", "vi": "San hô"],
+        "color.cream": ["en": "Cream", "vi": "Kem"],
+        "color.deepSea": ["en": "Deep sea", "vi": "Biển sâu"],
+        "color.dune": ["en": "Dune", "vi": "Cồn cát"],
+        "color.featherBlue": ["en": "Feather blue", "vi": "Xanh lông vũ"],
+        "color.featherDeep": ["en": "Deep feather blue", "vi": "Xanh lông vũ đậm"],
+        "color.flamingoLight": ["en": "Flamingo light", "vi": "Hồng hạc nhạt"],
+        "color.flamingoPink": ["en": "Flamingo pink", "vi": "Hồng hạc"],
+        "color.forest": ["en": "Forest", "vi": "Rừng xanh"],
+        "color.gold": ["en": "Gold", "vi": "Vàng"],
+        "color.honey": ["en": "Honey", "vi": "Mật ong"],
+        "color.ice": ["en": "Ice", "vi": "Băng"],
+        "color.indigo": ["en": "Indigo", "vi": "Chàm"],
+        "color.lavender": ["en": "Lavender", "vi": "Oải hương"],
+        "color.lilac": ["en": "Lilac", "vi": "Tử đinh hương"],
+        "color.lime": ["en": "Lime", "vi": "Lime"],
+        "color.maple": ["en": "Maple", "vi": "Lá phong"],
+        "color.mint": ["en": "Mint", "vi": "Mint"],
+        "color.moss": ["en": "Moss", "vi": "Rêu"],
+        "color.olive": ["en": "Olive", "vi": "Ô liu"],
+        "color.orange": ["en": "Orange", "vi": "Cam"],
+        "color.peach": ["en": "Peach", "vi": "Đào"],
+        "color.pearl": ["en": "Pearl", "vi": "Ngọc trai"],
+        "color.plum": ["en": "Plum", "vi": "Mận tím"],
+        "color.pond": ["en": "Pond", "vi": "Hồ nước"],
+        "color.reed": ["en": "Reed", "vi": "Sậy"],
+        "color.reef": ["en": "Reef", "vi": "Rạn san hô"],
+        "color.rose": ["en": "Rose", "vi": "Hoa hồng"],
+        "color.royalBlue": ["en": "Royal blue", "vi": "Xanh hoàng gia"],
+        "color.sage": ["en": "Sage", "vi": "Xanh xô thơm"],
+        "color.sand": ["en": "Sand", "vi": "Cát"],
+        "color.seafoam": ["en": "Seafoam", "vi": "Bọt biển"],
+        "color.shell": ["en": "Shell", "vi": "Vỏ sò"],
+        "color.skyBlue": ["en": "Sky blue", "vi": "Xanh da trời"],
+        "color.soil": ["en": "Soil", "vi": "Đất"],
+        "color.spray": ["en": "Sea spray", "vi": "Bọt sóng"],
+        "color.stone": ["en": "Stone", "vi": "Đá"],
+        "color.sun": ["en": "Sun", "vi": "Nắng vàng"],
+        "color.sunset": ["en": "Sunset", "vi": "Hoàng hôn"],
+        "color.teal": ["en": "Teal", "vi": "Xanh mòng két"],
+        "color.water": ["en": "Water", "vi": "Nước"],
+        "color.wave": ["en": "Wave", "vi": "Sóng"],
+        "completion.body": ["en": "You finished %@ in %d minutes.", "vi": "Bạn đã hoàn thành %@ trong %d phút."],
+        "completion.taps": ["en": "Taps", "vi": "Lần chạm"],
+        "completion.time": ["en": "Time", "vi": "Thời gian"],
+        "completion.title": ["en": "Masterpiece!", "vi": "Tuyệt tác!"],
+        "dialog.delete.body": ["en": "\"%@\" and all your progress will be removed from My Works.", "vi": "\"%@\" cùng toàn bộ tiến độ sẽ bị xóa khỏi My Works."],
+        "dialog.delete.title": ["en": "Delete this artwork?", "vi": "Xóa bức tranh này?"],
+        "dialog.hint.body": ["en": "We'll highlight one matching region on the canvas. You have %d hints remaining today.", "vi": "Chúng tôi sẽ làm nổi bật một vùng phù hợp trên canvas. Hôm nay bạn còn %d gợi ý."],
+        "dialog.hint.title": ["en": "Use a hint?", "vi": "Dùng một gợi ý?"],
+        "dialog.reset.body": ["en": "This will clear every color you've placed on this artwork. This action can't be undone.", "vi": "Thao tác này sẽ xóa toàn bộ màu bạn đã tô trên bức tranh này. Không thể hoàn tác."],
+        "dialog.reset.title": ["en": "Reset all progress?", "vi": "Đặt lại toàn bộ tiến độ?"],
+        "difficulty.easy": ["en": "Easy", "vi": "Dễ"],
+        "difficulty.hard": ["en": "Hard", "vi": "Khó"],
+        "difficulty.medium": ["en": "Medium", "vi": "Trung bình"],
+        "difficulty.expert": ["en": "Expert", "vi": "Chuyên gia"],
+        "editor.current_color": ["en": "Color #%d · %@", "vi": "Màu #%d · %@"],
+        "editor.no_color": ["en": "Choose a color", "vi": "Chọn một màu"],
+        "editor.progress": ["en": "%d of %d colored", "vi": "%d trên %d vùng đã tô"],
+        "editor.remaining": ["en": "%d left", "vi": "Còn %d"],
+        "filter.all": ["en": "All", "vi": "Tất cả"],
+        "filter.colors.1_20": ["en": "1–20", "vi": "1–20"],
+        "filter.colors.21_50": ["en": "21–50", "vi": "21–50"],
+        "filter.colors.51_100": ["en": "51–100", "vi": "51–100"],
+        "filter.colors.100_plus": ["en": "100+", "vi": "100+"],
+        "filter.free": ["en": "Free", "vi": "Miễn phí"],
+        "filter.sort.colorful": ["en": "Most colorful", "vi": "Nhiều màu nhất"],
+        "filter.sort.newest": ["en": "Newest", "vi": "Mới nhất"],
+        "filter.sort.popular": ["en": "Most popular", "vi": "Phổ biến nhất"],
+        "home.daily": ["en": "Daily pick", "vi": "Gợi ý mỗi ngày"],
+        "home.greeting": ["en": "Good morning,", "vi": "Chào buổi sáng,"],
+        "home.new.title": ["en": "New this week", "vi": "Mới tuần này"],
+        "home.trending.title": ["en": "Trending now", "vi": "Đang thịnh hành"],
+        "label.premium": ["en": "Premium", "vi": "Premium"],
+        "label.soon": ["en": "Soon", "vi": "Sắp có"],
+        "language.subtitle": ["en": "You can change this later in Settings.", "vi": "Bạn có thể đổi lại sau trong Cài đặt."],
+        "language.title": ["en": "Choose your language", "vi": "Chọn ngôn ngữ"],
+        "notification.daily.body": ["en": "A fresh coloring picture is ready for you.", "vi": "Một bức tranh tô màu mới đã sẵn sàng cho bạn."],
+        "notification.daily.title": ["en": "Your daily picture is here", "vi": "Tranh mỗi ngày của bạn đã có"],
+        "notification.streak.body": ["en": "Come back and keep your coloring streak alive.", "vi": "Quay lại để giữ chuỗi tô màu của bạn."],
+        "notification.streak.title": ["en": "Your streak is waiting", "vi": "Chuỗi của bạn đang chờ"],
+        "notifications.enable": ["en": "Allow notifications", "vi": "Cho phép thông báo"],
+        "notifications.feature.daily": ["en": "Daily picture notification", "vi": "Thông báo tranh mỗi ngày"],
+        "notifications.feature.streak": ["en": "Streak reminders", "vi": "Nhắc nhở chuỗi ngày"],
+        "notifications.feature.weekly": ["en": "Weekly free picture drops", "vi": "Tranh miễn phí mới mỗi tuần"],
+        "notifications.not_now": ["en": "Not now", "vi": "Để sau"],
+        "notifications.subtitle": ["en": "We'll gently ping you when a new daily picture is ready or a streak is about to break. No noise.", "vi": "Chúng tôi sẽ nhắc nhẹ khi có tranh mỗi ngày mới hoặc khi chuỗi sắp đứt. Không gây phiền."],
+        "notifications.title": ["en": "Stay in the flow", "vi": "Giữ nhịp thư giãn"],
+        "onboarding.color.body": ["en": "Tap a number, fill a region. Your breathing slows. The picture comes alive, stroke by stroke.", "vi": "Chạm vào một số, tô một vùng. Nhịp thở chậm lại. Bức tranh dần sống động qua từng lần chạm."],
+        "onboarding.color.title": ["en": "Color by number, relax", "vi": "Tô theo số, thật thư giãn"],
+        "onboarding.discover.body": ["en": "A calm, endlessly refreshed library of hand-picked coloring pictures. Something new waits every day.", "vi": "Một thư viện tranh tô màu được tuyển chọn và luôn làm mới. Mỗi ngày đều có điều mới mẻ chờ bạn."],
+        "onboarding.discover.title": ["en": "Thousands of pictures", "vi": "Hàng nghìn bức tranh"],
+        "onboarding.share.body": ["en": "Save to your gallery, share with friends, or keep a quiet collection just for yourself.", "vi": "Lưu vào thư viện, chia sẻ với bạn bè hoặc giữ riêng một bộ sưu tập bình yên cho mình."],
+        "onboarding.share.title": ["en": "Share your masterpiece", "vi": "Chia sẻ tác phẩm của bạn"],
+        "paywall.benefit.ads": ["en": "No ads, ever", "vi": "Không quảng cáo"],
+        "paywall.benefit.hints": ["en": "Unlimited hints and mistake undo", "vi": "Gợi ý không giới hạn và hoàn tác lỗi"],
+        "paywall.benefit.library": ["en": "Unlimited access to 1,000+ pictures", "vi": "Truy cập không giới hạn hơn 1.000 bức tranh"],
+        "paywall.benefit.weekly": ["en": "New artworks added weekly", "vi": "Tác phẩm mới được thêm mỗi tuần"],
+        "paywall.cta": ["en": "Start free trial", "vi": "Bắt đầu dùng thử miễn phí"],
+        "paywall.monthly": ["en": "Monthly", "vi": "Hàng tháng"],
+        "paywall.monthly.subtitle": ["en": "Billed every month, cancel anytime", "vi": "Thanh toán mỗi tháng, hủy bất cứ lúc nào"],
+        "paywall.restore": ["en": "Restore", "vi": "Khôi phục"],
+        "paywall.save": ["en": "Save 60%", "vi": "Tiết kiệm 60%"],
+        "paywall.subtitle": ["en": "Unlock the full library and keep your hands in paint.", "vi": "Mở khóa toàn bộ thư viện và giữ đôi tay bạn luôn trong thế giới sắc màu."],
+        "paywall.terms": ["en": "Terms · Privacy · Cancel anytime", "vi": "Điều khoản · Quyền riêng tư · Hủy bất kỳ lúc nào"],
+        "paywall.title": ["en": "Go Premium", "vi": "Lên Premium"],
+        "paywall.yearly": ["en": "Yearly", "vi": "Hàng năm"],
+        "paywall.yearly.subtitle": ["en": "3-day free trial, then billed annually", "vi": "Dùng thử miễn phí 3 ngày, sau đó thanh toán theo năm"],
+        "popup.premium.body": ["en": "This artwork is part of the Huely Premium collection. Unlock it with a 7-day free trial — cancel anytime.", "vi": "Bức tranh này thuộc bộ sưu tập Huely Premium. Mở khóa với 7 ngày dùng thử miễn phí — hủy bất cứ lúc nào."],
+        "popup.premium.title": ["en": "A masterpiece awaits", "vi": "Một tuyệt tác đang chờ bạn"],
+        "popup.preview": ["en": "Preview this artwork", "vi": "Xem trước tác phẩm này"],
+        "preview.palette": ["en": "Color palette", "vi": "Bảng màu"],
+        "profile.appearance": ["en": "Appearance", "vi": "Giao diện"],
+        "profile.language": ["en": "Language", "vi": "Ngôn ngữ"],
+        "profile.name": ["en": "Ava Nguyen", "vi": "Ava Nguyen"],
+        "profile.notifications": ["en": "Notifications", "vi": "Thông báo"],
+        "profile.plan.free": ["en": "Free plan", "vi": "Gói miễn phí"],
+        "profile.plan.premium": ["en": "Premium plan", "vi": "Gói Premium"],
+        "profile.premium.subtitle": ["en": "Unlock all pictures and hints", "vi": "Mở khóa toàn bộ tranh và gợi ý"],
+        "profile.premium.title": ["en": "Go Premium", "vi": "Lên Premium"],
+        "profile.rate": ["en": "Rate the app", "vi": "Đánh giá ứng dụng"],
+        "profile.settings": ["en": "Settings", "vi": "Cài đặt"],
+        "profile.sign_out": ["en": "Sign out", "vi": "Đăng xuất"],
+        "profile.stats.completed": ["en": "Completed", "vi": "Hoàn thành"],
+        "profile.stats.progress": ["en": "In Progress", "vi": "Đang tô"],
+        "profile.stats.time": ["en": "Colored", "vi": "Đã tô"],
+        "screen.categories": ["en": "Categories", "vi": "Danh mục"],
+        "screen.profile": ["en": "Profile", "vi": "Hồ sơ"],
+        "screen.works": ["en": "My Works", "vi": "Tác phẩm của tôi"],
+        "search.placeholder": ["en": "Search coloring pictures", "vi": "Tìm tranh tô màu"],
+        "search.recent": ["en": "Recent", "vi": "Gần đây"],
+        "search.results.count": ["en": "%d results for \"%@\"", "vi": "%d kết quả cho \"%@\""],
+        "search.trending": ["en": "Trending searches", "vi": "Tìm kiếm thịnh hành"],
+        "share.destination.email": ["en": "Email", "vi": "Email"],
+        "share.destination.instagram": ["en": "Instagram", "vi": "Instagram"],
+        "share.destination.messages": ["en": "Messages", "vi": "Tin nhắn"],
+        "share.destination.twitter": ["en": "Twitter", "vi": "Twitter"],
+        "sheet.filters.colors": ["en": "Number of colors", "vi": "Số lượng màu"],
+        "sheet.filters.difficulty": ["en": "Difficulty", "vi": "Độ khó"],
+        "sheet.filters.sort": ["en": "Sort by", "vi": "Sắp xếp theo"],
+        "sheet.filters.title": ["en": "Filters", "vi": "Bộ lọc"],
+        "sheet.palette.color_label": ["en": "%@ · %d left", "vi": "%@ · còn %d"],
+        "sheet.palette.current": ["en": "Current color", "vi": "Màu hiện tại"],
+        "sheet.palette.jump": ["en": "Tap a number to jump to it", "vi": "Chạm vào số để nhảy tới màu đó"],
+        "sheet.palette.lock": ["en": "Lock current color in place", "vi": "Khóa màu hiện tại"],
+        "sheet.palette.subtitle": ["en": "%d colors · %d complete", "vi": "%d màu · %d đã hoàn thành"],
+        "sheet.palette.title": ["en": "Palette", "vi": "Bảng màu"],
+        "sheet.share.copy": ["en": "Copy link to share", "vi": "Sao chép liên kết chia sẻ"],
+        "sheet.share.save": ["en": "Save to Photos", "vi": "Lưu vào Ảnh"],
+        "sheet.share.subtitle": ["en": "Celebrate finishing \"%@\"", "vi": "Chúc mừng bạn đã hoàn thành \"%@\""],
+        "sheet.share.title": ["en": "Share your artwork", "vi": "Chia sẻ tác phẩm"],
+        "snackbar.complete.message": ["en": "Share your masterpiece with the world", "vi": "Chia sẻ tuyệt tác của bạn với mọi người"],
+        "snackbar.complete.title": ["en": "Artwork complete!", "vi": "Đã hoàn thành tác phẩm!"],
+        "snackbar.daily.message": ["en": "+3 hints added to your balance", "vi": "+3 gợi ý đã được cộng vào tài khoản của bạn"],
+        "snackbar.daily.title": ["en": "Daily bonus unlocked", "vi": "Đã mở khóa quà mỗi ngày"],
+        "snackbar.delete.title": ["en": "Artwork moved to trash", "vi": "Tác phẩm đã được đưa vào thùng rác"],
+        "snackbar.error.sync.message": ["en": "Could not sync artwork", "vi": "Không thể đồng bộ tác phẩm"],
+        "snackbar.error.sync.title": ["en": "Something went wrong", "vi": "Có lỗi xảy ra"],
+        "snackbar.hints.low.message": ["en": "%d hints left today", "vi": "Hôm nay còn %d gợi ý"],
+        "snackbar.hints.low.title": ["en": "Running low on hints", "vi": "Sắp hết gợi ý"],
+        "snackbar.offline.message": ["en": "Progress will sync once you reconnect", "vi": "Tiến độ sẽ được đồng bộ khi bạn kết nối lại"],
+        "snackbar.offline.title": ["en": "You're offline", "vi": "Bạn đang ngoại tuyến"],
+        "snackbar.premium.message": ["en": "Premium is now unlocked for this demo build.", "vi": "Premium đã được mở khóa trong bản demo này."],
+        "snackbar.premium.title": ["en": "Welcome to Premium", "vi": "Chào mừng đến với Premium"],
+        "snackbar.restore.message": ["en": "Your premium access is active again.", "vi": "Quyền truy cập Premium của bạn đã hoạt động lại."],
+        "snackbar.restore.title": ["en": "Purchases restored", "vi": "Đã khôi phục giao dịch"],
+        "snackbar.saved.message": ["en": "Saved to My Works", "vi": "Đã lưu vào My Works"],
+        "snackbar.saved.title": ["en": "Progress saved", "vi": "Đã lưu tiến độ"],
+        "splash.subtitle": ["en": "Color by number. Find calm.", "vi": "Tô theo số. Tìm sự thư giãn."],
+        "state.empty.message": ["en": "Finish your first artwork to see it appear here", "vi": "Hoàn thành tác phẩm đầu tiên để thấy nó xuất hiện ở đây"],
+        "state.empty.title": ["en": "Your gallery is empty", "vi": "Thư viện của bạn đang trống"],
+        "state.error.message": ["en": "We couldn't load this artwork. Please try again in a moment.", "vi": "Không thể tải tác phẩm này. Vui lòng thử lại sau ít phút."],
+        "state.error.title": ["en": "Something went wrong", "vi": "Đã xảy ra lỗi"],
+        "state.offline.message": ["en": "New artworks will appear once we reconnect. Your saved pieces are still here.", "vi": "Tác phẩm mới sẽ xuất hiện khi kết nối trở lại. Những tác phẩm đã lưu của bạn vẫn ở đây."],
+        "state.offline.title": ["en": "You're offline", "vi": "Bạn đang ngoại tuyến"],
+        "tab.categories": ["en": "Categories", "vi": "Danh mục"],
+        "tab.home": ["en": "Home", "vi": "Trang chủ"],
+        "tab.profile": ["en": "Profile", "vi": "Hồ sơ"],
+        "tab.works": ["en": "My Works", "vi": "Tác phẩm"],
+        "toggle.off": ["en": "Off", "vi": "Tắt"],
+        "toggle.on": ["en": "On", "vi": "Bật"],
+        "works.find": ["en": "Find a new picture", "vi": "Tìm bức tranh mới"],
+        "works.completed.empty.message": ["en": "You have not finished any artwork yet. Go color a picture and it will appear here.", "vi": "Bạn chưa hoàn thành bức tranh nào. Hãy đi tô màu rồi tranh sẽ xuất hiện ở đây."],
+        "works.completed.empty.title": ["en": "No completed artworks yet", "vi": "Bạn chưa hoàn thành bức tranh nào"],
+        "works.just_now": ["en": "Just now", "vi": "Vừa xong"],
+        "works.segment.completed": ["en": "Completed", "vi": "Hoàn thành"],
+        "works.segment.progress": ["en": "In Progress", "vi": "Đang tô"]
+    ]
+    private static var cachedCatalog: [String: [String: String]] = {
+        guard let url = Bundle.main.url(forResource: "Localizable", withExtension: "xcstrings"),
+              let data = try? Data(contentsOf: url),
+              let catalog = try? JSONDecoder().decode(StringCatalog.self, from: data) else {
+            return [:]
+        }
+
+        var translations: [String: [String: String]] = [:]
+        for (key, entry) in catalog.strings {
+            var values: [String: String] = [:]
+            entry.localizations?.forEach { locale, localization in
+                if let value = localization.stringUnit?.value {
+                    values[locale] = value
+                }
+            }
+            translations[key] = values
+        }
+        return translations
+    }()
+
+    static func setLanguage(_ code: String) {
+        currentLanguageCode = code
+    }
+
+    static func localizedString(for key: String) -> String {
+        if let localized = cachedCatalog[key]?[currentLanguageCode] {
+            return localized
+        }
+        if let localized = fallbackCatalog[key]?[currentLanguageCode] {
+            return localized
+        }
+        if let english = cachedCatalog[key]?["en"] {
+            return english
+        }
+        if let english = fallbackCatalog[key]?["en"] {
+            return english
+        }
+        return key
+    }
+}

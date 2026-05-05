@@ -1,0 +1,69 @@
+name: VarmetaColoring
+options:
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: 5.10
+    IPHONEOS_DEPLOYMENT_TARGET: 17.0
+    PRODUCT_NAME: $(TARGET_NAME)
+targets:
+  VarmetaColoring:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: VarmetaColoringApp/Sources
+    resources:
+      - path: VarmetaColoringApp/Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.varmeta.huely
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Huely
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.entertainment
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: Save your finished artwork to Photos.
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_STYLE: Automatic
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.0
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: 1
+        DEVELOPMENT_ASSET_PATHS: "\"VarmetaColoringApp/Resources\""
+  VarmetaColoringUnitTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: VarmetaColoringApp/Tests/Unit
+    dependencies:
+      - target: VarmetaColoring
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.varmeta.huely.tests
+        GENERATE_INFOPLIST_FILE: YES
+  VarmetaColoringUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: VarmetaColoringApp/Tests/UI
+    dependencies:
+      - target: VarmetaColoring
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.varmeta.huely.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  VarmetaColoring:
+    build:
+      targets:
+        VarmetaColoring: all
+        VarmetaColoringUnitTests: [test]
+        VarmetaColoringUITests: [test]
+    test:
+      gatherCoverageData: true
+      targets:
+        - name: VarmetaColoringUnitTests
+        - name: VarmetaColoringUITests
