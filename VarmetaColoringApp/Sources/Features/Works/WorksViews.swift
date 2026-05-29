@@ -156,7 +156,7 @@ private struct WorksRowView: View {
     }
 
     private var progressValue: Double {
-        Double(work.progress.filledRegionIDs.count) / Double(max(work.artwork.regions.count, 1))
+        Double(work.progress.filledRegionIDs.count) / Double(max(work.progress.totalRegionCount(for: work.artwork), 1))
     }
 
     private var subtitle: String {

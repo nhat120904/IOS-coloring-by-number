@@ -3,9 +3,10 @@ import Foundation
 protocol ArtworkRepository {
     func homeSections(isOnline: Bool) async throws -> HomeSections
     func categories() -> [ArtworkCategory]
+    func representativeArtwork(for category: ArtworkCategory) -> Artwork?
     func artworks(for category: ArtworkCategory, filter: FilterState) -> [Artwork]
     func artworks(filter: FilterState) -> [Artwork]
-    func search(query: String, filter: FilterState) -> [Artwork]
+    func search(query: String, filter: FilterState) async throws -> [Artwork]
     func artwork(id: String) throws -> Artwork
 }
 
@@ -35,8 +36,18 @@ final class RemoteArtworkRepository: ArtworkRepository {
     }
 
     func categories() -> [ArtworkCategory] {
-        let values = Set(cachedArtworks.map(\.category))
-        return ArtworkCategory.allCases.filter { values.contains($0) }
+        var seen = Set<String>()
+        var ordered: [ArtworkCategory] = []
+        for artwork in cachedArtworks where seen.insert(artwork.category.id).inserted {
+            ordered.append(artwork.category)
+        }
+        return ordered.sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    }
+
+    func representativeArtwork(for category: ArtworkCategory) -> Artwork? {
+        currentArtworks()
+            .filter { $0.category == category }
+            .max { $0.createdAt < $1.createdAt }
     }
 
     func artworks(for category: ArtworkCategory, filter: FilterState) -> [Artwork] {
@@ -47,13 +58,19 @@ final class RemoteArtworkRepository: ArtworkRepository {
         applyFilters(to: currentArtworks(), filter: filter)
     }
 
-    func search(query: String, filter: FilterState) -> [Artwork] {
-        let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    func search(query: String, filter: FilterState) async throws -> [Artwork] {
+        let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalized.isEmpty else { return [] }
-        return applyFilters(
-            to: currentArtworks().filter { $0.searchTokens().contains(where: { $0.contains(normalized) }) },
-            filter: filter
+        let images: [APIImageDTO] = try await apiClient.send(
+            "api/images",
+            queryItems: [
+                URLQueryItem(name: "search", value: normalized),
+                URLQueryItem(name: "sort", value: filter.sort.apiValue)
+            ]
         )
+        let artworks = images.map { $0.artwork(baseURL: apiClient.baseURL) }
+        mergeCachedArtworks(artworks)
+        return applyFilters(to: artworks, filter: filter)
     }
 
     func artwork(id: String) throws -> Artwork {
@@ -65,6 +82,14 @@ final class RemoteArtworkRepository: ArtworkRepository {
 
     private func currentArtworks() -> [Artwork] {
         cachedArtworks
+    }
+
+    private func mergeCachedArtworks(_ artworks: [Artwork]) {
+        var merged = Dictionary(uniqueKeysWithValues: cachedArtworks.map { ($0.id, $0) })
+        for artwork in artworks {
+            merged[artwork.id] = artwork
+        }
+        cachedArtworks = merged.values.sorted(by: sortComparator(.mostPopular))
     }
 
     private func applyFilters(to artworks: [Artwork], filter: FilterState) -> [Artwork] {
@@ -110,7 +135,18 @@ struct InMemoryArtworkRepository: ArtworkRepository {
     }
 
     func categories() -> [ArtworkCategory] {
-        ArtworkCategory.allCases
+        var seen = Set<String>()
+        var ordered: [ArtworkCategory] = []
+        for artwork in artworks where seen.insert(artwork.category.id).inserted {
+            ordered.append(artwork.category)
+        }
+        return ordered
+    }
+
+    func representativeArtwork(for category: ArtworkCategory) -> Artwork? {
+        artworks
+            .filter { $0.category == category }
+            .max { $0.createdAt < $1.createdAt }
     }
 
     func artworks(for category: ArtworkCategory, filter: FilterState) -> [Artwork] {
@@ -121,7 +157,7 @@ struct InMemoryArtworkRepository: ArtworkRepository {
         applyFilters(to: artworks, filter: filter)
     }
 
-    func search(query: String, filter: FilterState) -> [Artwork] {
+    func search(query: String, filter: FilterState) async throws -> [Artwork] {
         let normalized = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !normalized.isEmpty else { return [] }
         let matched = artworks.filter { artwork in
@@ -152,6 +188,19 @@ struct InMemoryArtworkRepository: ArtworkRepository {
             { lhs, rhs in lhs.createdAt > rhs.createdAt }
         case .mostColorful:
             { lhs, rhs in lhs.colorCount > rhs.colorCount }
+        }
+    }
+}
+
+extension ArtworkSort {
+    var apiValue: String {
+        switch self {
+        case .mostPopular:
+            "popular"
+        case .newest:
+            "newest"
+        case .mostColorful:
+            "colorful"
         }
     }
 }

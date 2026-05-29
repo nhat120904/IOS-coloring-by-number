@@ -134,6 +134,9 @@ struct ColoringEditorView: View {
             if let artwork = coordinator.artwork(for: artworkID) {
                 let progress = coordinator.progress(for: artwork)
                 VStack(spacing: 0) {
+                    let availablePalette = artwork.palette.filter { color in
+                        coordinator.remainingCount(for: artwork, number: color.id) > 0
+                    }
                     HStack(alignment: .top) {
                         Button {
                             dismiss()
@@ -221,9 +224,23 @@ struct ColoringEditorView: View {
                             }
                         }
 
+                        if artwork.imageURL != nil {
+                            Picker(
+                                "editor.fill_mode.title".localized,
+                                selection: Binding(
+                                    get: { progress.fillMode },
+                                    set: { coordinator.updateFillMode($0, artworkID: artwork.id) }
+                                )
+                            ) {
+                                Text("editor.fill_mode.palette".localized).tag(ColoringFillMode.palette)
+                                Text("editor.fill_mode.original".localized).tag(ColoringFillMode.sourceImage)
+                            }
+                            .pickerStyle(.segmented)
+                        }
+
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 12) {
-                                ForEach(artwork.palette) { color in
+                                ForEach(availablePalette) { color in
                                     VStack(spacing: 6) {
                                         Button {
                                             coordinator.selectColor(color.id, artworkID: artwork.id)
@@ -251,6 +268,7 @@ struct ColoringEditorView: View {
                                 }
                             }
                             .padding(.horizontal, 2)
+                            .animation(.spring(response: 0.24, dampingFraction: 0.82), value: availablePalette.map(\.id))
                         }
                     }
                     .padding(.horizontal, AppTheme.pagePadding)
@@ -275,7 +293,7 @@ struct ColoringEditorView: View {
         if let percentage = progress.completionPercentage {
             return "\(percentage)%"
         }
-        return String(format: "editor.progress".localized, progress.filledRegionIDs.count, artwork.regions.count)
+        return String(format: "editor.progress".localized, progress.filledRegionIDs.count, progress.totalRegionCount(for: artwork))
     }
 }
 
@@ -326,12 +344,15 @@ struct CompletionView: View {
                         HStack(spacing: 12) {
                             statCard(value: "\(artwork.colorCount)", label: "artwork.colors".localized)
                             statCard(value: "\(max(1, Int(progress.elapsedSeconds / 60)))m", label: "completion.time".localized)
-                            statCard(value: "\(max(progress.totalTaps, artwork.regions.count))", label: "completion.taps".localized)
+                            statCard(value: "\(max(progress.totalTaps, progress.totalRegionCount(for: artwork)))", label: "completion.taps".localized)
                         }
 
                         HStack(spacing: 12) {
                             HuelyButton(title: "action.save".localized, kind: .secondary) {
-                                UIImageWriteToSavedPhotosAlbum(coordinator.dependencies.shareService.makePreviewImage(for: artwork, progress: progress), nil, nil, nil)
+                                Task {
+                                    let image = await coordinator.dependencies.shareService.makePreviewImage(for: artwork, progress: progress)
+                                    UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+                                }
                             }
                             HuelyButton(title: "action.share".localized, kind: .primary) {
                                 coordinator.openShareSheet(for: artwork.id)
@@ -706,6 +727,9 @@ struct PaletteSheetView: View {
     var body: some View {
         if let artwork = coordinator.artwork(for: artworkID) {
             let progress = coordinator.progress(for: artwork)
+            let availablePalette = artwork.palette.filter { paletteColor in
+                coordinator.remainingCount(for: artwork, number: paletteColor.id) > 0
+            }
 
             VStack(alignment: .leading, spacing: 16) {
                 sheetGrabber
@@ -719,67 +743,73 @@ struct PaletteSheetView: View {
                 }
                 .frame(maxWidth: .infinity)
 
-                if let current = progress.currentColorNumber, let paletteColor = artwork.palette.first(where: { $0.id == current }) {
-                    HStack {
-                        Text("\(current)")
-                            .font(AppTextStyle.bodyMedium())
-                            .fontWeight(.semibold)
-                            .foregroundStyle(.white)
-                            .frame(width: 34, height: 34)
-                            .background(Color(hex: paletteColor.hex))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("sheet.palette.current".localized)
-                                .font(AppTextStyle.bodySmall())
-                                .foregroundStyle(AppTheme.muted)
-                            Text(String(format: "sheet.palette.color_label".localized, paletteColor.nameKey.localized, coordinator.remainingCount(for: artwork, number: current)))
-                                .font(AppTextStyle.bodyMedium())
-                                .foregroundStyle(AppTheme.neutral)
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        if let current = progress.currentColorNumber, let paletteColor = artwork.palette.first(where: { $0.id == current }) {
+                            HStack {
+                                Text("\(current)")
+                                    .font(AppTextStyle.bodyMedium())
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(.white)
+                                    .frame(width: 34, height: 34)
+                                    .background(Color(hex: paletteColor.hex))
+                                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("sheet.palette.current".localized)
+                                        .font(AppTextStyle.bodySmall())
+                                        .foregroundStyle(AppTheme.muted)
+                                    Text(String(format: "sheet.palette.color_label".localized, paletteColor.nameKey.localized, coordinator.remainingCount(for: artwork, number: current)))
+                                        .font(AppTextStyle.bodyMedium())
+                                        .foregroundStyle(AppTheme.neutral)
+                                }
+                                Spacer()
+                                Button {
+                                    coordinator.toggleColorLock(for: artwork.id)
+                                } label: {
+                                    Image(systemName: progress.lockedColorNumber == current ? "lock.fill" : "lock.open")
+                                        .foregroundStyle(AppTheme.primary)
+                                        .frame(width: 40, height: 40)
+                                        .background(AppTheme.tertiary)
+                                        .clipShape(Circle())
+                                }
+                            }
+                            .padding(12)
+                            .background(AppTheme.info.opacity(0.35))
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
                         }
-                        Spacer()
+
+                        let columns = [GridItem(.adaptive(minimum: 54), spacing: 12)]
+                        LazyVGrid(columns: columns, spacing: 12) {
+                            ForEach(availablePalette) { paletteColor in
+                                Button {
+                                    coordinator.selectColor(paletteColor.id, artworkID: artwork.id)
+                                } label: {
+                                    Text("\(paletteColor.id)")
+                                        .font(AppTextStyle.bodySmall())
+                                        .fontWeight(.semibold)
+                                        .foregroundStyle(.white)
+                                        .frame(width: 46, height: 46)
+                                        .background(Color(hex: paletteColor.hex))
+                                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                                        .overlay {
+                                            RoundedRectangle(cornerRadius: 14)
+                                                .stroke(progress.currentColorNumber == paletteColor.id ? AppTheme.neutral : .clear, lineWidth: 2)
+                                        }
+                                }
+                            }
+                        }
+                        .animation(.spring(response: 0.24, dampingFraction: 0.82), value: availablePalette.map(\.id))
+
+                        infoRow(icon: "sparkle.magnifyingglass", text: "sheet.palette.jump".localized)
                         Button {
                             coordinator.toggleColorLock(for: artwork.id)
                         } label: {
-                            Image(systemName: progress.lockedColorNumber == current ? "lock.fill" : "lock.open")
-                                .foregroundStyle(AppTheme.primary)
-                                .frame(width: 40, height: 40)
-                                .background(AppTheme.tertiary)
-                                .clipShape(Circle())
+                            infoRow(icon: progress.lockedColorNumber == progress.currentColorNumber ? "lock.fill" : "lock.open", text: "sheet.palette.lock".localized)
                         }
+                        .buttonStyle(.plain)
                     }
-                    .padding(12)
-                    .background(AppTheme.info.opacity(0.35))
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .padding(.bottom, 12)
                 }
-
-                let columns = [GridItem(.adaptive(minimum: 54), spacing: 12)]
-                LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(artwork.palette) { paletteColor in
-                        Button {
-                            coordinator.selectColor(paletteColor.id, artworkID: artwork.id)
-                        } label: {
-                            Text("\(paletteColor.id)")
-                                .font(AppTextStyle.bodySmall())
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.white)
-                                .frame(width: 46, height: 46)
-                                .background(Color(hex: paletteColor.hex))
-                                .clipShape(RoundedRectangle(cornerRadius: 14))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .stroke(progress.currentColorNumber == paletteColor.id ? AppTheme.neutral : .clear, lineWidth: 2)
-                                }
-                        }
-                    }
-                }
-
-                infoRow(icon: "sparkle.magnifyingglass", text: "sheet.palette.jump".localized)
-                Button {
-                    coordinator.toggleColorLock(for: artwork.id)
-                } label: {
-                    infoRow(icon: progress.lockedColorNumber == progress.currentColorNumber ? "lock.fill" : "lock.open", text: "sheet.palette.lock".localized)
-                }
-                .buttonStyle(.plain)
             }
             .padding(AppTheme.pagePadding)
         }
@@ -812,13 +842,13 @@ struct ShareArtworkSheet: View {
 
     let artworkID: String
     @State private var shareItems: [Any] = []
+    @State private var previewImage: UIImage?
     @State private var showActivityView = false
 
     var body: some View {
         if let artwork = coordinator.artwork(for: artworkID) {
             let progress = coordinator.progressByArtworkID[artwork.id]
             let payload = coordinator.dependencies.shareService.makePayload(for: artwork)
-            let previewImage = coordinator.dependencies.shareService.makePreviewImage(for: artwork, progress: progress)
 
             VStack(spacing: 16) {
                 sheetGrabber
@@ -838,8 +868,11 @@ struct ShareArtworkSheet: View {
                 HStack(spacing: 16) {
                     ForEach(ShareDestination.allCases) { destination in
                         Button {
-                            shareItems = [previewImage, payload.title, payload.shareURL]
-                            showActivityView = true
+                            Task {
+                                let image = await resolvedPreviewImage(for: artwork, progress: progress)
+                                shareItems = [image, payload.title, payload.shareURL]
+                                showActivityView = true
+                            }
                         } label: {
                             VStack(spacing: 10) {
                                 Circle()
@@ -864,15 +897,30 @@ struct ShareArtworkSheet: View {
                 }
 
                 ShareActionRow(icon: "square.and.arrow.down", title: "sheet.share.save".localized) {
-                    UIImageWriteToSavedPhotosAlbum(previewImage, nil, nil, nil)
-                    coordinator.dismissModal()
+                    Task {
+                        let image = await resolvedPreviewImage(for: artwork, progress: progress)
+                        UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+                        coordinator.dismissModal()
+                    }
                 }
             }
             .padding(AppTheme.pagePadding)
+            .task(id: artwork.id + "-\(progress?.filledRegionIDs.count ?? 0)-\(progress?.fillMode.rawValue ?? "none")") {
+                previewImage = await coordinator.dependencies.shareService.makePreviewImage(for: artwork, progress: progress)
+            }
             .sheet(isPresented: $showActivityView) {
                 ActivityView(activityItems: shareItems)
             }
         }
+    }
+
+    private func resolvedPreviewImage(for artwork: Artwork, progress: ArtworkProgress?) async -> UIImage {
+        if let previewImage {
+            return previewImage
+        }
+        let image = await coordinator.dependencies.shareService.makePreviewImage(for: artwork, progress: progress)
+        previewImage = image
+        return image
     }
 
     private var sheetGrabber: some View {

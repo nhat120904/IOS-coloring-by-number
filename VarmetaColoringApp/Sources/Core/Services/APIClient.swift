@@ -39,18 +39,19 @@ struct APIClient {
 
     func send<Response: Decodable>(
         _ path: String,
-        method: HTTPMethod = .get
+        method: HTTPMethod = .get,
+        queryItems: [URLQueryItem] = []
     ) async throws -> Response {
-        try await send(path, method: method, body: Optional<EmptyBody>.none)
+        try await send(path, method: method, queryItems: queryItems, body: Optional<EmptyBody>.none)
     }
 
     func send<Response: Decodable, Body: Encodable>(
         _ path: String,
         method: HTTPMethod = .get,
+        queryItems: [URLQueryItem] = [],
         body: Body?
     ) async throws -> Response {
-        let normalizedPath = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        let url = baseURL.appendingPathComponent(normalizedPath)
+        let url = Self.makeURL(baseURL: baseURL, path: path, queryItems: queryItems)
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -59,13 +60,10 @@ struct APIClient {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
 
-        logColorRequest(request, path: normalizedPath)
-
         let (data, response) = try await session.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse else {
             throw AppError.persistenceFailure
         }
-        logColorResponse(data: data, response: httpResponse, path: normalizedPath)
         guard (200 ..< 300).contains(httpResponse.statusCode) else {
             if httpResponse.statusCode == 404 {
                 throw AppError.artworkNotFound
@@ -81,32 +79,16 @@ struct APIClient {
         return try JSONDecoder.api.decode(Response.self, from: data)
     }
 
-    private func logColorRequest(_ request: URLRequest, path: String) {
-        guard path.hasSuffix("/color") else { return }
-        let headers = request.allHTTPHeaderFields ?? [:]
-        let body = request.httpBody.flatMap { String(data: $0, encoding: .utf8) } ?? "<empty>"
-        print(
-            """
-            [Color API] Request
-            method: \(request.httpMethod ?? "")
-            url: \(request.url?.absoluteString ?? "")
-            headers: \(headers)
-            body: \(body)
-            """
-        )
-    }
+    static func makeURL(baseURL: URL, path: String, queryItems: [URLQueryItem] = []) -> URL {
+        let normalizedPath = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let url = baseURL.appendingPathComponent(normalizedPath)
+        guard !queryItems.isEmpty else {
+            return url
+        }
 
-    private func logColorResponse(data: Data, response: HTTPURLResponse, path: String) {
-        guard path.hasSuffix("/color") else { return }
-        let body = String(data: data, encoding: .utf8) ?? "<non-utf8 body>"
-        print(
-            """
-            [Color API] Response
-            status: \(response.statusCode)
-            url: \(response.url?.absoluteString ?? "")
-            body: \(body)
-            """
-        )
+        var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        components?.queryItems = queryItems
+        return components?.url ?? url
     }
 
     private static func errorMessage(from data: Data) -> String? {
@@ -158,6 +140,7 @@ struct APIImageDTO: Decodable {
     let category: String?
     let description: String?
     let difficultyLevel: String?
+    let imageUrl: String
     let thumbnailUrl: String
     let previewUrl: String
     let estimatedMinutes: Int
@@ -172,6 +155,53 @@ struct APIImageDTO: Decodable {
     let width: Int?
     let height: Int?
     let paletteEntries: [APIPaletteEntryDTO]
+
+    private enum CodingKeys: String, CodingKey {
+        case imageId
+        case name
+        case category
+        case description
+        case difficultyLevel
+        case imageUrl
+        case thumbnailUrl
+        case previewUrl
+        case estimatedMinutes
+        case isPremium
+        case tags
+        case isNewThisWeek
+        case isTrending
+        case isDailyPick
+        case popularity
+        case createdAt
+        case shareUrl
+        case width
+        case height
+        case paletteEntries
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        imageId = try container.decode(String.self, forKey: .imageId)
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+        category = try container.decodeIfPresent(String.self, forKey: .category)
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        difficultyLevel = try container.decodeIfPresent(String.self, forKey: .difficultyLevel)
+        imageUrl = try container.decode(String.self, forKey: .imageUrl)
+        thumbnailUrl = try container.decode(String.self, forKey: .thumbnailUrl)
+        previewUrl = try container.decode(String.self, forKey: .previewUrl)
+        estimatedMinutes = try container.decodeIfPresent(Int.self, forKey: .estimatedMinutes) ?? 30
+        isPremium = try container.decodeIfPresent(Bool.self, forKey: .isPremium) ?? false
+        tags = try container.decodeIfPresent([String].self, forKey: .tags) ?? []
+        isNewThisWeek = try container.decodeIfPresent(Bool.self, forKey: .isNewThisWeek) ?? false
+        isTrending = try container.decodeIfPresent(Bool.self, forKey: .isTrending) ?? false
+        isDailyPick = try container.decodeIfPresent(Bool.self, forKey: .isDailyPick) ?? false
+        popularity = try container.decodeIfPresent(Int.self, forKey: .popularity) ?? 0
+        createdAt = try container.decodeIfPresent(Date.self, forKey: .createdAt)
+        shareUrl = try container.decodeIfPresent(String.self, forKey: .shareUrl)
+        width = try container.decodeIfPresent(Int.self, forKey: .width)
+        height = try container.decodeIfPresent(Int.self, forKey: .height)
+        paletteEntries = container.decodeLossyArray(APIPaletteEntryDTO.self, forKey: .paletteEntries)
+    }
 
     func artwork(baseURL: URL) -> Artwork {
         let palette = paletteEntries.map {
@@ -194,6 +224,7 @@ struct APIImageDTO: Decodable {
             isDailyPick: isDailyPick,
             popularity: popularity,
             createdAt: createdAt ?? Date(),
+            imageURL: APIClient.resolveURL(imageUrl, relativeTo: baseURL),
             thumbnailURL: APIClient.resolveURL(thumbnailUrl, relativeTo: baseURL),
             previewURL: APIClient.resolveURL(previewUrl, relativeTo: baseURL),
             shareURL: APIClient.resolveURL(shareUrl, relativeTo: baseURL),
@@ -209,91 +240,60 @@ struct APIPaletteEntryDTO: Decodable {
     let rgb: [Int]?
 }
 
-struct APISessionDTO: Decodable {
-    let sessionId: String
-    let imageId: String
-    let currentStep: Int
-    let renderUrl: String
-    let status: String
-    let completenessPercentage: Int
-    let width: Int?
-    let height: Int?
-    let filledSegmentCount: Int
-    let totalSegmentCount: Int
-    let remainingCounts: [String: Int]
-    let currentColorIndex: Int?
-    let canvasState: APICanvasStateDTO?
-
-    func progress(baseURL: URL) -> ArtworkProgress {
-        var progress = ArtworkProgress(
-            id: imageId,
-            sessionID: sessionId,
-            filledRegionIDs: Set((0 ..< filledSegmentCount).map { "remote-\($0)" }),
-            currentColorNumber: currentColorIndex,
-            lockedColorNumber: nil,
-            zoomScale: canvasState?.zoomScale ?? 1,
-            canvasOffsetX: canvasState?.canvasOffsetX ?? 0,
-            canvasOffsetY: canvasState?.canvasOffsetY ?? 0,
-            renderURL: APIClient.resolveURL(renderUrl, relativeTo: baseURL),
-            imageWidth: width,
-            imageHeight: height,
-            completionPercentage: completenessPercentage,
-            remainingCounts: Dictionary(uniqueKeysWithValues: remainingCounts.compactMap { key, value in
-                guard let intKey = Int(key) else { return nil }
-                return (intKey, value)
-            }),
-            totalTaps: currentStep,
-            elapsedSeconds: 0,
-            lastOpenedAt: Date(),
-            startedAt: Date(),
-            completedAt: status == "Complete" ? Date() : nil,
-            undoStack: []
-        )
-        if progress.currentColorNumber == nil {
-            progress.currentColorNumber = progress.remainingCounts?
-                .filter { _, value in value > 0 }
-                .map(\.key)
-                .min()
+private struct AnyDecodableValue: Decodable {
+    init(from decoder: Decoder) throws {
+        if var unkeyedContainer = try? decoder.unkeyedContainer() {
+            while !unkeyedContainer.isAtEnd {
+                _ = try? unkeyedContainer.decode(AnyDecodableValue.self)
+            }
+            return
         }
-        return progress
+
+        if let keyedContainer = try? decoder.container(keyedBy: DynamicCodingKey.self) {
+            for key in keyedContainer.allKeys {
+                _ = try? keyedContainer.decode(AnyDecodableValue.self, forKey: key)
+            }
+            return
+        }
+
+        let singleValueContainer = try decoder.singleValueContainer()
+        if singleValueContainer.decodeNil() { return }
+        if (try? singleValueContainer.decode(Bool.self)) != nil { return }
+        if (try? singleValueContainer.decode(Double.self)) != nil { return }
+        if (try? singleValueContainer.decode(String.self)) != nil { return }
     }
 }
 
-struct APICanvasStateDTO: Decodable {
-    let zoomScale: Double
-    let canvasOffsetX: Double
-    let canvasOffsetY: Double
+private struct DynamicCodingKey: CodingKey {
+    let stringValue: String
+    let intValue: Int?
+
+    init?(stringValue: String) {
+        self.stringValue = stringValue
+        self.intValue = nil
+    }
+
+    init?(intValue: Int) {
+        self.stringValue = "\(intValue)"
+        self.intValue = intValue
+    }
 }
 
-struct APISessionStartRequest: Encodable {
-    let deviceId: String
-    let imageId: String
-    var reset = false
-}
-
-struct APIColorRequest: Encodable {
-    let x: Int
-    let y: Int
-    let colorIndex: Int
-    let fillOriginalColor: Bool
-}
-
-struct APISessionStatePatch: Encodable {
-    let currentColorIndex: Int?
-    let zoomScale: Double?
-    let canvasOffsetX: Double?
-    let canvasOffsetY: Double?
-}
-
-struct APIHintRequest: Encodable {
-    let colorIndex: Int?
-}
-
-struct APIHintDTO: Decodable {
-    let x: Int
-    let y: Int
-    let colorIndex: Int
-    let hintBalance: Int
+private extension KeyedDecodingContainer {
+    func decodeLossyArray<Element: Decodable>(_ type: Element.Type, forKey key: Key) -> [Element] {
+        guard var container = try? nestedUnkeyedContainer(forKey: key) else {
+            return []
+        }
+        var values: [Element] = []
+        while !container.isAtEnd {
+            if let value = try? container.decode(Element.self) {
+                values.append(value)
+            } else {
+                _ = try? container.decode(AnyDecodableValue.self)
+            }
+        }
+        return values
+    }
 }
 
 struct APIDeviceSettingsDTO: Decodable {
@@ -391,11 +391,32 @@ struct APIDailyRewardDTO: Decodable {
     let settings: APIDeviceSettingsDTO
 }
 
+private func decodeAPIDate(from string: String) -> Date? {
+    let withFractional = ISO8601DateFormatter()
+    withFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    if let date = withFractional.date(from: string) {
+        return date
+    }
+    let standard = ISO8601DateFormatter()
+    standard.formatOptions = [.withInternetDateTime]
+    return standard.date(from: string)
+}
+
 extension JSONDecoder {
     static var api: JSONDecoder {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        decoder.dateDecodingStrategy = .iso8601
+        decoder.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let string = try container.decode(String.self)
+            guard let date = decodeAPIDate(from: string) else {
+                throw DecodingError.dataCorruptedError(
+                    in: container,
+                    debugDescription: "Unexpected date format: \(string)"
+                )
+            }
+            return date
+        }
         return decoder
     }
 }
@@ -411,8 +432,7 @@ extension JSONEncoder {
 
 extension ArtworkCategory {
     static func apiValue(_ value: String?) -> ArtworkCategory {
-        let normalized = (value ?? "").lowercased()
-        return allCases.first(where: { normalized.contains($0.rawValue) }) ?? .fantasy
+        ArtworkCategory(apiValue: value)
     }
 }
 

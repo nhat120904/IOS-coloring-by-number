@@ -4,13 +4,13 @@ options:
 settings:
   base:
     SWIFT_VERSION: 5.10
-    IPHONEOS_DEPLOYMENT_TARGET: 17.0
+    IPHONEOS_DEPLOYMENT_TARGET: 16.0
     PRODUCT_NAME: $(TARGET_NAME)
 targets:
   VarmetaColoring:
     type: application
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "16.0"
     sources:
       - path: VarmetaColoringApp/Sources
     resources:
@@ -34,7 +34,7 @@ targets:
   VarmetaColoringUnitTests:
     type: bundle.unit-test
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "16.0"
     sources:
       - path: VarmetaColoringApp/Tests/Unit
     dependencies:
@@ -46,7 +46,7 @@ targets:
   VarmetaColoringUITests:
     type: bundle.ui-testing
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "16.0"
     sources:
       - path: VarmetaColoringApp/Tests/UI
     dependencies:

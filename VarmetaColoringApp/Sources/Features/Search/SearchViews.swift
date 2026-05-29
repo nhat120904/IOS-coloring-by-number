@@ -52,27 +52,41 @@ struct SearchView: View {
                         trendingBlock
                         recentBlock
                     } else {
-                        Text(String(format: "search.results.count".localized, coordinator.searchResults().count, coordinator.searchQuery))
+                        Text(String(format: "search.results.count".localized, coordinator.searchResults.count, coordinator.searchQuery))
                             .font(AppTextStyle.bodySmall())
                             .foregroundStyle(AppTheme.muted)
 
-                        let results = coordinator.searchResults()
-                        if results.isEmpty {
+                        if coordinator.isSearching {
+                            ProgressView("search.loading".localized)
+                                .font(AppTextStyle.bodySmall())
+                                .foregroundStyle(AppTheme.muted)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 40)
+                        } else if let error = coordinator.searchLoadError {
                             StateCardView(
                                 icon: "exclamationmark.icloud",
-                                title: "state.offline.title".localized,
-                                message: "state.offline.message".localized,
+                                title: error.localizedDescription,
+                                message: error == .offline ? "state.offline.message".localized : "state.error.message".localized,
                                 tint: AppTheme.infoForeground,
                                 actionTitle: "action.retry".localized
                             ) {
-                                coordinator.commitRecentSearch()
+                                coordinator.retrySearch()
                             }
+                        } else if coordinator.searchResults.isEmpty {
+                            StateCardView(
+                                icon: "magnifyingglass",
+                                title: "search.empty.title".localized,
+                                message: "search.empty.message".localized,
+                                tint: AppTheme.inactive,
+                                actionTitle: nil,
+                                action: nil
+                            )
                         } else {
                             LazyVGrid(columns: [
                                 GridItem(.flexible(), spacing: 14),
                                 GridItem(.flexible(), spacing: 14)
                             ], spacing: 18) {
-                                ForEach(results) { artwork in
+                                ForEach(coordinator.searchResults) { artwork in
                                     ArtworkCardView(artwork: artwork, progress: coordinator.progressByArtworkID[artwork.id]) {
                                         coordinator.commitRecentSearch()
                                         coordinator.openArtwork(artwork)

@@ -14,7 +14,6 @@
 		38D7E892A7CD62ECB8BD8D83 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6551DF606C1650A20F11BE5 /* AppTheme.swift */; };
 		3CAF5DE0F0E50321ABE49BCB /* VarmetaColoringUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1994786835E16EA3BB8207 /* VarmetaColoringUnitTests.swift */; };
 		5DFA194126ECCB779550E6EB /* ColoringEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4B00C2270B009980BD7AFA /* ColoringEngine.swift */; };
-		5E69AB1F5C3B4C63A6970AA8 /* ColoringSessionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E69AB1E5C3B4C63A6970AA8 /* ColoringSessionService.swift */; };
 		625B379EDB95572D52AD0ADE /* ProfileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B87A3E9520E7B62E7DCD4DA8 /* ProfileViews.swift */; };
 		6A6E78E77027A83421F3B9C7 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71FD2C15CAE057DCC060FA30 /* Extensions.swift */; };
 		7E03A83D8E5546634D1E7953 /* AppLocalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44CC28D7CCEC9B154519CDE6 /* AppLocalizer.swift */; };
@@ -60,7 +59,6 @@
 		4C5705FFFAFC4655479C3437 /* VarmetaColoringUnitTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VarmetaColoringUnitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4C7A9C2CDD07D75564509BE1 /* VarmetaColoringUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VarmetaColoringUITests.swift; sourceTree = "<group>"; };
 		560FFBE60508DA6E8758BD35 /* SearchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViews.swift; sourceTree = "<group>"; };
-		5E69AB1E5C3B4C63A6970AA8 /* ColoringSessionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColoringSessionService.swift; sourceTree = "<group>"; };
 		71FD2C15CAE057DCC060FA30 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		7EC205D3678CEB9E4930160E /* SeedData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeedData.swift; sourceTree = "<group>"; };
 		8767FF839228B991E2556278 /* AppModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModels.swift; sourceTree = "<group>"; };
@@ -173,7 +171,6 @@
 			isa = PBXGroup;
 			children = (
 				18A780A8251B4590B9F87A01 /* APIClient.swift */,
-				5E69AB1E5C3B4C63A6970AA8 /* ColoringSessionService.swift */,
 				ED4F615250C8187028A308D6 /* Services.swift */,
 			);
 			path = Services;
@@ -415,7 +412,6 @@
 				D25F4F7A40353761BF030DF2 /* ArtworkViews.swift in Sources */,
 				5DFA194126ECCB779550E6EB /* ColoringEngine.swift in Sources */,
 				18A780A9251B4590B9F87A01 /* APIClient.swift in Sources */,
-				5E69AB1F5C3B4C63A6970AA8 /* ColoringSessionService.swift in Sources */,
 				6A6E78E77027A83421F3B9C7 /* Extensions.swift in Sources */,
 				9EDAC22C685B0CEA308F26A4 /* LaunchFlow.swift in Sources */,
 				F2E61FF86ECB5AE1B5DC9178 /* LibraryViews.swift in Sources */,
@@ -461,7 +457,7 @@
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save your finished artwork to Photos.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -478,7 +474,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -496,7 +492,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -525,7 +521,7 @@
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Save your finished artwork to Photos.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -588,7 +584,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -605,7 +601,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -623,7 +619,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -681,7 +677,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

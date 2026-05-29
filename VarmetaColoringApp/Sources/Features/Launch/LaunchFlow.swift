@@ -34,7 +34,7 @@ struct RootView: View {
                     .presentationDragIndicator(.hidden)
             case .palette(let artworkID):
                 PaletteSheetView(artworkID: artworkID)
-                    .presentationDetents([.height(360)])
+                    .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.hidden)
             case .share(let artworkID):
                 ShareArtworkSheet(artworkID: artworkID)

@@ -32,9 +32,9 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 24) {
                 topHeader
 
-                SearchFieldCard(text: "search.placeholder".localized) {
+                SearchFieldCard(text: "search.placeholder".localized, onTap: {
                     coordinator.openSearch()
-                }
+                })
 
                 if let homeLoadError = coordinator.homeLoadError {
                     StateCardView(
@@ -57,13 +57,27 @@ struct HomeView: View {
                         title: "home.new.title".localized,
                         actionTitle: "action.see_all".localized,
                         artworks: homeSections.newThisWeek
-                    )
+                    ) {
+                        coordinator.selectedTab = .categories
+                    }
 
                     sectionRail(
                         title: "home.trending.title".localized,
                         actionTitle: "action.see_all".localized,
                         artworks: homeSections.trending
-                    )
+                    ) {
+                        coordinator.selectedTab = .categories
+                    }
+
+                    ForEach(categoryRailSections) { section in
+                        sectionRail(
+                            title: section.category.displayName,
+                            actionTitle: "action.see_all".localized,
+                            artworks: section.artworks
+                        ) {
+                            coordinator.openCategory(section.category)
+                        }
+                    }
                 }
             }
             .padding(AppTheme.pagePadding)
@@ -94,11 +108,26 @@ struct HomeView: View {
         }
     }
 
-    private func sectionRail(title: String, actionTitle: String, artworks: [Artwork]) -> some View {
+    private var categoryRailSections: [CategoryRailSection] {
+        coordinator.dependencies.artworkRepository.categories().compactMap { category in
+            let artworks = Array(
+                coordinator.dependencies.artworkRepository
+                    .artworks(for: category, filter: .default)
+                    .prefix(8)
+            )
+            guard !artworks.isEmpty else { return nil }
+            return CategoryRailSection(category: category, artworks: artworks)
+        }
+    }
+
+    private func sectionRail(
+        title: String,
+        actionTitle: String,
+        artworks: [Artwork],
+        action: @escaping () -> Void
+    ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionHeaderView(title: title, actionTitle: actionTitle) {
-                coordinator.selectedTab = .categories
-            }
+            SectionHeaderView(title: title, actionTitle: actionTitle, action: action)
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 14) {
@@ -112,6 +141,13 @@ struct HomeView: View {
             }
         }
     }
+}
+
+private struct CategoryRailSection: Identifiable {
+    let category: ArtworkCategory
+    let artworks: [Artwork]
+
+    var id: String { category.id }
 }
 
 struct CategoriesView: View {
@@ -138,7 +174,10 @@ struct CategoriesView: View {
             ScrollView(showsIndicators: false) {
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(coordinator.dependencies.artworkRepository.categories()) { category in
-                        CategoryCardView(category: category) {
+                        CategoryCardView(
+                            category: category,
+                            artwork: coordinator.dependencies.artworkRepository.representativeArtwork(for: category)
+                        ) {
                             coordinator.openCategory(category)
                         }
                     }
@@ -176,7 +215,7 @@ struct CategoryDetailView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBarView(title: category.titleKey.localized) {
+            TopBarView(title: category.displayName) {
                 Button {
                     dismiss()
                 } label: {
@@ -298,6 +337,7 @@ private struct DailyPickCard: View {
 
 private struct CategoryCardView: View {
     let category: ArtworkCategory
+    let artwork: Artwork?
     let action: () -> Void
 
     var body: some View {
@@ -308,12 +348,29 @@ private struct CategoryCardView: View {
                         .fill(tint.opacity(0.18))
                         .frame(height: 120)
 
-                    Image(systemName: iconName)
-                        .font(.system(size: 40, weight: .regular))
-                        .foregroundStyle(tint)
+                    if let previewURL = artwork?.previewURL ?? artwork?.thumbnailURL {
+                        AsyncImage(url: previewURL) { phase in
+                            switch phase {
+                            case .success(let image):
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+                            case .failure:
+                                fallbackIcon
+                            case .empty:
+                                ProgressView()
+                            @unknown default:
+                                EmptyView()
+                            }
+                        }
+                        .frame(height: 120)
+                        .clipShape(RoundedRectangle(cornerRadius: 22))
+                    } else {
+                        fallbackIcon
+                    }
                 }
 
-                Text(category.titleKey.localized)
+                Text(category.displayName)
                     .font(AppTextStyle.bodyLarge())
                     .foregroundStyle(AppTheme.neutral)
             }
@@ -321,24 +378,53 @@ private struct CategoryCardView: View {
         .buttonStyle(.plain)
     }
 
+    private static let palette: [Color] = [
+        Color(hex: "#FFD6D6"),
+        Color(hex: "#FFEFB6"),
+        Color(hex: "#E4DBFF"),
+        Color(hex: "#D7F3DD"),
+        Color(hex: "#DCEBFF"),
+        Color(hex: "#FFE0C2"),
+        Color(hex: "#D4F1F4"),
+        Color(hex: "#FCE2F2")
+    ]
+
+    private static let icons: [String] = [
+        "pawprint", "leaf", "sparkles", "mountain.2",
+        "moon.stars", "tortoise", "fish", "tree", "sun.max",
+        "wand.and.stars", "heart", "star"
+    ]
+
+    private static let knownCategoryStyles: [String: (color: Color, icon: String)] = [
+        "animals": (Color(hex: "#FFD6D6"), "pawprint"),
+        "animal": (Color(hex: "#FFD6D6"), "pawprint"),
+        "flowers": (Color(hex: "#FFEFB6"), "leaf"),
+        "flower": (Color(hex: "#FFEFB6"), "leaf"),
+        "mandalas": (Color(hex: "#E4DBFF"), "sparkles"),
+        "mandala": (Color(hex: "#E4DBFF"), "sparkles"),
+        "landscapes": (Color(hex: "#D7F3DD"), "mountain.2"),
+        "landscape": (Color(hex: "#D7F3DD"), "mountain.2"),
+        "fantasy": (Color(hex: "#DCEBFF"), "moon.stars"),
+        "anime": (Color(hex: "#FCE2F2"), "sparkles"),
+        "kid": (Color(hex: "#FFE0C2"), "face.smiling")
+    ]
+
+    private var fallbackIcon: some View {
+        Image(systemName: iconName)
+            .font(.system(size: 40, weight: .regular))
+            .foregroundStyle(tint)
+    }
+
     private var tint: Color {
-        switch category {
-        case .animals: Color(hex: "#FFD6D6")
-        case .flowers: Color(hex: "#FFEFB6")
-        case .mandalas: Color(hex: "#E4DBFF")
-        case .landscapes: Color(hex: "#D7F3DD")
-        case .fantasy: Color(hex: "#DCEBFF")
-        }
+        if let style = Self.knownCategoryStyles[category.id] { return style.color }
+        let index = abs(category.id.hashValue) % Self.palette.count
+        return Self.palette[index]
     }
 
     private var iconName: String {
-        switch category {
-        case .animals: "pawprint"
-        case .flowers: "leaf"
-        case .mandalas: "sparkles"
-        case .landscapes: "mountain.2"
-        case .fantasy: "moon.stars"
-        }
+        if let style = Self.knownCategoryStyles[category.id] { return style.icon }
+        let index = abs(category.id.hashValue) % Self.icons.count
+        return Self.icons[index]
     }
 }
 

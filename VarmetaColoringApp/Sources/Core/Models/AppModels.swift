@@ -66,24 +66,52 @@ enum OverlayRoute: Identifiable, Equatable {
     }
 }
 
-enum ArtworkCategory: String, Codable, CaseIterable, Hashable, Identifiable {
-    case animals
-    case flowers
-    case mandalas
-    case landscapes
-    case fantasy
+struct ArtworkCategory: Codable, Hashable, Identifiable {
+    let rawValue: String
 
-    var id: String { rawValue }
-
-    var titleKey: String {
-        switch self {
-        case .animals: "category.animals"
-        case .flowers: "category.flowers"
-        case .mandalas: "category.mandalas"
-        case .landscapes: "category.landscapes"
-        case .fantasy: "category.fantasy"
-        }
+    init(rawValue: String) {
+        self.rawValue = rawValue
     }
+
+    init(apiValue: String?) {
+        let trimmed = (apiValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        self.rawValue = trimmed.isEmpty ? "Other" : trimmed
+    }
+
+    var id: String { rawValue.lowercased() }
+
+    var titleKey: String { "category.\(id)" }
+
+    var displayName: String {
+        let key = titleKey
+        let localized = key.localized
+        if localized != key { return localized }
+        return rawValue.prefix(1).uppercased() + rawValue.dropFirst()
+    }
+
+    static func == (lhs: ArtworkCategory, rhs: ArtworkCategory) -> Bool {
+        lhs.id == rhs.id
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        self.rawValue = try container.decode(String.self)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    static let animals = ArtworkCategory(rawValue: "Animals")
+    static let flowers = ArtworkCategory(rawValue: "Flowers")
+    static let mandalas = ArtworkCategory(rawValue: "Mandalas")
+    static let landscapes = ArtworkCategory(rawValue: "Landscapes")
+    static let fantasy = ArtworkCategory(rawValue: "Fantasy")
 }
 
 enum ArtworkDifficulty: String, Codable, CaseIterable, Hashable, Identifiable {
@@ -251,6 +279,7 @@ struct Artwork: Identifiable, Codable, Hashable {
     let isDailyPick: Bool
     let popularity: Int
     let createdAt: Date
+    var imageURL: URL? = nil
     var thumbnailURL: URL? = nil
     var previewURL: URL? = nil
     var shareURL: URL? = nil
@@ -262,8 +291,8 @@ struct Artwork: Identifiable, Codable, Hashable {
     func searchTokens() -> [String] {
         let localizedTitle = titleKey.localized.lowercased()
         let localizedSubtitle = subtitleKey.localized.lowercased()
-        let localizedCategory = category.titleKey.localized.lowercased()
-        return [localizedTitle, localizedSubtitle, localizedCategory] + tags.map { $0.lowercased() }
+        let localizedCategory = category.displayName.lowercased()
+        return [localizedTitle, localizedSubtitle, localizedCategory, category.rawValue.lowercased()] + tags.map { $0.lowercased() }
     }
 }
 
@@ -273,28 +302,157 @@ struct ArtworkProgressSnapshot: Codable, Hashable {
     let lockedColorNumber: Int?
 }
 
+enum ColoringFillMode: String, Codable, Hashable, CaseIterable {
+    case palette
+    case sourceImage
+}
+
 struct ArtworkProgress: Codable, Hashable, Identifiable {
     let id: String
     var sessionID: String? = nil
-    var filledRegionIDs: Set<String>
+    var filledRegionIDsByMode: [String: Set<String>] = [:]
     var currentColorNumber: Int?
     var lockedColorNumber: Int?
     var zoomScale: Double
     var canvasOffsetX: Double
     var canvasOffsetY: Double
+    var fillMode: ColoringFillMode = .palette
     var renderURL: URL? = nil
     var imageWidth: Int? = nil
     var imageHeight: Int? = nil
-    var completionPercentage: Int? = nil
-    var remainingCounts: [Int: Int]? = nil
+    var completionPercentageByMode: [String: Int] = [:]
+    var remainingCountsByMode: [String: [Int: Int]] = [:]
+    var regionColorNumbers: [String: Int]? = nil
     var totalTaps: Int
     var elapsedSeconds: TimeInterval
     var lastOpenedAt: Date?
     var startedAt: Date?
-    var completedAt: Date?
+    var completedAtByMode: [String: Date] = [:]
     var undoStack: [ArtworkProgressSnapshot]
 
+    var filledRegionIDs: Set<String> {
+        get { filledRegionIDsByMode[fillMode.rawValue] ?? [] }
+        set { filledRegionIDsByMode[fillMode.rawValue] = newValue }
+    }
+
+    var completionPercentage: Int? {
+        get { completionPercentageByMode[fillMode.rawValue] }
+        set { completionPercentageByMode[fillMode.rawValue] = newValue }
+    }
+
+    var remainingCounts: [Int: Int]? {
+        get { remainingCountsByMode[fillMode.rawValue] }
+        set { remainingCountsByMode[fillMode.rawValue] = newValue }
+    }
+
+    var completedAt: Date? {
+        get { completedAtByMode[fillMode.rawValue] }
+        set { completedAtByMode[fillMode.rawValue] = newValue }
+    }
+
     var isCompleted: Bool { completedAt != nil }
+
+    func totalRegionCount(for artwork: Artwork) -> Int {
+        regionColorNumbers?.count ?? artwork.regions.count
+    }
+}
+
+extension ArtworkProgress {
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case sessionID
+        case filledRegionIDs
+        case filledRegionIDsByMode
+        case currentColorNumber
+        case lockedColorNumber
+        case zoomScale
+        case canvasOffsetX
+        case canvasOffsetY
+        case fillMode
+        case renderURL
+        case imageWidth
+        case imageHeight
+        case completionPercentage
+        case completionPercentageByMode
+        case remainingCounts
+        case remainingCountsByMode
+        case regionColorNumbers
+        case totalTaps
+        case elapsedSeconds
+        case lastOpenedAt
+        case startedAt
+        case completedAt
+        case completedAtByMode
+        case undoStack
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        sessionID = try container.decodeIfPresent(String.self, forKey: .sessionID)
+        currentColorNumber = try container.decodeIfPresent(Int.self, forKey: .currentColorNumber)
+        lockedColorNumber = try container.decodeIfPresent(Int.self, forKey: .lockedColorNumber)
+        zoomScale = try container.decode(Double.self, forKey: .zoomScale)
+        canvasOffsetX = try container.decode(Double.self, forKey: .canvasOffsetX)
+        canvasOffsetY = try container.decode(Double.self, forKey: .canvasOffsetY)
+        let decodedFillMode = try container.decodeIfPresent(ColoringFillMode.self, forKey: .fillMode) ?? .palette
+        fillMode = decodedFillMode
+        renderURL = try container.decodeIfPresent(URL.self, forKey: .renderURL)
+        imageWidth = try container.decodeIfPresent(Int.self, forKey: .imageWidth)
+        imageHeight = try container.decodeIfPresent(Int.self, forKey: .imageHeight)
+        regionColorNumbers = try container.decodeIfPresent([String: Int].self, forKey: .regionColorNumbers)
+        totalTaps = try container.decode(Int.self, forKey: .totalTaps)
+        elapsedSeconds = try container.decode(TimeInterval.self, forKey: .elapsedSeconds)
+        lastOpenedAt = try container.decodeIfPresent(Date.self, forKey: .lastOpenedAt)
+        startedAt = try container.decodeIfPresent(Date.self, forKey: .startedAt)
+        undoStack = try container.decode([ArtworkProgressSnapshot].self, forKey: .undoStack)
+
+        if let byMode = try container.decodeIfPresent([String: Set<String>].self, forKey: .filledRegionIDsByMode) {
+            filledRegionIDsByMode = byMode
+        } else if let legacy = try container.decodeIfPresent(Set<String>.self, forKey: .filledRegionIDs) {
+            filledRegionIDsByMode = [decodedFillMode.rawValue: legacy]
+        }
+        if let byMode = try container.decodeIfPresent([String: Int].self, forKey: .completionPercentageByMode) {
+            completionPercentageByMode = byMode
+        } else if let legacy = try container.decodeIfPresent(Int.self, forKey: .completionPercentage) {
+            completionPercentageByMode = [decodedFillMode.rawValue: legacy]
+        }
+        if let byMode = try container.decodeIfPresent([String: [Int: Int]].self, forKey: .remainingCountsByMode) {
+            remainingCountsByMode = byMode
+        } else if let legacy = try container.decodeIfPresent([Int: Int].self, forKey: .remainingCounts) {
+            remainingCountsByMode = [decodedFillMode.rawValue: legacy]
+        }
+        if let byMode = try container.decodeIfPresent([String: Date].self, forKey: .completedAtByMode) {
+            completedAtByMode = byMode
+        } else if let legacy = try container.decodeIfPresent(Date.self, forKey: .completedAt) {
+            completedAtByMode = [decodedFillMode.rawValue: legacy]
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encodeIfPresent(sessionID, forKey: .sessionID)
+        try container.encode(filledRegionIDsByMode, forKey: .filledRegionIDsByMode)
+        try container.encodeIfPresent(currentColorNumber, forKey: .currentColorNumber)
+        try container.encodeIfPresent(lockedColorNumber, forKey: .lockedColorNumber)
+        try container.encode(zoomScale, forKey: .zoomScale)
+        try container.encode(canvasOffsetX, forKey: .canvasOffsetX)
+        try container.encode(canvasOffsetY, forKey: .canvasOffsetY)
+        try container.encode(fillMode, forKey: .fillMode)
+        try container.encodeIfPresent(renderURL, forKey: .renderURL)
+        try container.encodeIfPresent(imageWidth, forKey: .imageWidth)
+        try container.encodeIfPresent(imageHeight, forKey: .imageHeight)
+        try container.encode(completionPercentageByMode, forKey: .completionPercentageByMode)
+        try container.encode(remainingCountsByMode, forKey: .remainingCountsByMode)
+        try container.encodeIfPresent(regionColorNumbers, forKey: .regionColorNumbers)
+        try container.encode(totalTaps, forKey: .totalTaps)
+        try container.encode(elapsedSeconds, forKey: .elapsedSeconds)
+        try container.encodeIfPresent(lastOpenedAt, forKey: .lastOpenedAt)
+        try container.encodeIfPresent(startedAt, forKey: .startedAt)
+        try container.encode(completedAtByMode, forKey: .completedAtByMode)
+        try container.encode(undoStack, forKey: .undoStack)
+    }
 }
 
 struct FilterState: Codable, Hashable {

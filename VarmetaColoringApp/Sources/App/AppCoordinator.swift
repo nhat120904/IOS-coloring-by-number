@@ -5,7 +5,6 @@ struct AppDependencies {
     let artworkRepository: ArtworkRepository
     let progressRepository: ProgressRepository
     let settingsRepository: SettingsRepository
-    let coloringSessionService: ColoringSessionService
     let deviceStateService: DeviceStateService
     let subscriptionService: SubscriptionService
     let notificationService: NotificationService
@@ -25,13 +24,11 @@ struct AppDependencies {
         let settingsRepository = UserDefaultsSettingsRepository(defaults: defaults)
         let progressBaseDirectory = isUITest ? URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("HuelyUITests", isDirectory: true) : (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSTemporaryDirectory()))
         let artworkRepository: ArtworkRepository = isUITest ? InMemoryArtworkRepository() : RemoteArtworkRepository(apiClient: apiClient)
-        let coloringSessionService: ColoringSessionService = isUITest ? LocalColoringSessionService() : RemoteColoringSessionService(apiClient: apiClient)
         let deviceStateService: DeviceStateService = isUITest ? LocalDeviceStateService() : RemoteDeviceStateService(apiClient: apiClient)
         return AppDependencies(
             artworkRepository: artworkRepository,
             progressRepository: FileProgressRepository(baseDirectory: progressBaseDirectory),
             settingsRepository: settingsRepository,
-            coloringSessionService: coloringSessionService,
             deviceStateService: deviceStateService,
             subscriptionService: LocalSubscriptionService(defaults: defaults),
             notificationService: isUITest ? PreviewNotificationService() : LocalNotificationService(),
@@ -64,15 +61,25 @@ final class AppCoordinator: ObservableObject {
     @Published var homeLoadError: AppError?
     @Published var artworkLoadError: AppError?
     @Published var filterState: FilterState = .default
-    @Published var searchQuery = ""
+    @Published var searchQuery = "" {
+        didSet {
+            scheduleSearch()
+        }
+    }
+    @Published var searchResults: [Artwork] = []
+    @Published var searchLoadError: AppError?
+    @Published var isSearching = false
     @Published var selectedWorksSegment = 0
     @Published var highlightedRegionID: String?
+    @Published var hintFocusNonce = 0
     @Published var lastIncorrectNumber: Int?
 
     private var snackbarQueue: [SnackbarMessage] = []
     private var snackbarTask: Task<Void, Never>?
     private var deletedWorkCache: InProgressWork?
     private var didBootstrap = false
+    private var pendingPersistTask: Task<Void, Never>?
+    private var searchTask: Task<Void, Never>?
 
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
@@ -294,21 +301,12 @@ final class AppCoordinator: ObservableObject {
     func confirmHint(for artworkID: String) {
         guard let artwork = try? dependencies.artworkRepository.artwork(id: artworkID) else { return }
         let progress = ensureProgress(for: artwork)
-        if let sessionID = progress.sessionID {
-            Task {
-                if let hint = try? await dependencies.coloringSessionService.hint(
-                    sessionID: sessionID,
-                    colorIndex: progress.currentColorNumber
-                ) {
-                    settings.hintBalance = hint.hintBalance
-                    persistSettings()
-                    highlightedRegionID = "remote-\(hint.x)-\(hint.y)"
-                }
-                overlayRoute = nil
-            }
+        guard let hintRegionID = ColoringEngine.consumeHint(artwork: artwork, progress: progress, selectedNumber: progress.currentColorNumber) else {
+            overlayRoute = nil
             return
         }
-        highlightedRegionID = ColoringEngine.consumeHint(artwork: artwork, progress: progress, selectedNumber: progress.currentColorNumber)
+        highlightedRegionID = hintRegionID
+        hintFocusNonce += 1
 
         if !premiumState.isPremiumUnlocked {
             settings.hintBalance = max(0, settings.hintBalance - 1)
@@ -335,20 +333,6 @@ final class AppCoordinator: ObservableObject {
 
     func confirmReset(for artworkID: String) {
         guard let artwork = try? dependencies.artworkRepository.artwork(id: artworkID) else { return }
-        if progressByArtworkID[artworkID]?.sessionID != nil {
-            Task {
-                if let progress = try? await dependencies.coloringSessionService.startSession(
-                    deviceID: dependencies.deviceID,
-                    artworkID: artworkID,
-                    reset: true
-                ) {
-                    updateProgress(progress, for: artworkID)
-                }
-                highlightedRegionID = nil
-                overlayRoute = nil
-            }
-            return
-        }
         let reset = ColoringEngine.reset(artwork: artwork, progress: progress(for: artwork))
         updateProgress(reset, for: artwork.id)
         highlightedRegionID = nil
@@ -365,9 +349,6 @@ final class AppCoordinator: ObservableObject {
         deletedWorkCache = InProgressWork(id: artworkID, artwork: artwork, progress: progress)
         progressByArtworkID.removeValue(forKey: artworkID)
         persistProgress()
-        if let sessionID = progress.sessionID {
-            Task { try? await dependencies.coloringSessionService.delete(sessionID: sessionID) }
-        }
         overlayRoute = nil
         enqueueSnackbar(
             SnackbarMessage(
@@ -394,11 +375,13 @@ final class AppCoordinator: ObservableObject {
 
     func applyFilters(_ filters: FilterState) {
         filterState = filters
+        scheduleSearch()
         modalRoute = nil
     }
 
     func clearFilters() {
         filterState = .default
+        scheduleSearch()
     }
 
     func setSearchQuery(_ query: String) {
@@ -412,6 +395,10 @@ final class AppCoordinator: ObservableObject {
         settings.recentSearches.insert(normalized, at: 0)
         settings.recentSearches = Array(settings.recentSearches.prefix(5))
         persistSettings()
+    }
+
+    func retrySearch() {
+        scheduleSearch(debounce: false)
     }
 
     func clearRecentSearches() {
@@ -433,35 +420,22 @@ final class AppCoordinator: ObservableObject {
             goPremium(source: .artworkGate)
             return
         }
-        Task {
-            do {
-                let progress = try await dependencies.coloringSessionService.startSession(
-                    deviceID: dependencies.deviceID,
-                    artworkID: artworkID,
-                    reset: false
-                )
-                updateProgress(progress, for: artworkID)
-            } catch {
-                _ = ensureProgress(for: artwork)
-            }
-            path.append(.editor(artworkID))
-        }
+        _ = ensureProgress(for: artwork)
+        path.append(.editor(artworkID))
     }
 
     func selectColor(_ number: Int, artworkID: String) {
         guard var progress = progressByArtworkID[artworkID] ?? (try? dependencies.artworkRepository.artwork(id: artworkID)).map({ ColoringEngine.makeDefaultProgress(for: $0) }) else { return }
         progress.currentColorNumber = number
         updateProgress(progress, for: artworkID)
-        if let sessionID = progress.sessionID {
-            Task {
-                _ = try? await dependencies.coloringSessionService.updateState(
-                    sessionID: sessionID,
-                    currentColorIndex: number,
-                    zoomScale: progress.zoomScale,
-                    offset: CGSize(width: progress.canvasOffsetX, height: progress.canvasOffsetY)
-                )
-            }
-        }
+    }
+
+    func updateFillMode(_ fillMode: ColoringFillMode, artworkID: String) {
+        guard let artwork = try? dependencies.artworkRepository.artwork(id: artworkID) else { return }
+        var progress = ensureProgress(for: artwork)
+        guard progress.fillMode != fillMode else { return }
+        progress.fillMode = fillMode
+        updateProgress(progress, for: artworkID)
     }
 
     func toggleColorLock(for artworkID: String) {
@@ -481,81 +455,64 @@ final class AppCoordinator: ObservableObject {
         progress.canvasOffsetX = offset.width
         progress.canvasOffsetY = offset.height
         updateProgress(progress, for: artworkID, persist: false)
-        if let sessionID = progress.sessionID {
-            Task {
-                _ = try? await dependencies.coloringSessionService.updateState(
-                    sessionID: sessionID,
-                    currentColorIndex: progress.currentColorNumber,
-                    zoomScale: zoomScale,
-                    offset: offset
-                )
-            }
-        }
     }
 
     func applyColorTap(x: Int, y: Int, artworkID: String) {
         guard let artwork = try? dependencies.artworkRepository.artwork(id: artworkID) else { return }
+        let tappedRegion = artwork.regions.first { region in
+            guard let width = artwork.imageWidth, let height = artwork.imageHeight else { return false }
+            let rect = CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height))
+            return region.shape.path(in: rect).contains(CGPoint(x: x, y: y))
+        }
+        applyColorTap(on: tappedRegion?.id, artworkID: artworkID)
+    }
+
+    func applySVGFacetTap(facetID: String?, colorIndex: Int?, artworkID: String) {
+        guard let artwork = try? dependencies.artworkRepository.artwork(id: artworkID) else { return }
         let progress = ensureProgress(for: artwork)
-        guard let sessionID = progress.sessionID, let colorNumber = progress.currentColorNumber else {
-            applyColorTap(on: nil, artworkID: artworkID)
-            return
-        }
-        Task {
-            do {
-                let updated = try await dependencies.coloringSessionService.color(
-                    sessionID: sessionID,
-                    x: x,
-                    y: y,
-                    colorIndex: colorNumber
-                )
-                updateProgress(updated, for: artworkID)
-                if updated.isCompleted {
-                    path.append(.completion(artworkID))
-                }
-            } catch let appError as AppError {
-                enqueueSnackbar(
-                    SnackbarMessage(
-                        style: .error,
-                        title: "snackbar.error.sync.title".localized,
-                        message: appError.localizedDescription,
-                        actionTitle: nil,
-                        actionKind: nil
-                    )
-                )
-            } catch {
-                enqueueSnackbar(
-                    SnackbarMessage(
-                        style: .error,
-                        title: "snackbar.error.sync.title".localized,
-                        message: "snackbar.error.sync.message".localized,
-                        actionTitle: nil,
-                        actionKind: nil
-                    )
-                )
-            }
-        }
+        let result = ColoringEngine.applyFacetTap(
+            facetID: facetID,
+            facetNumber: colorIndex,
+            selectedNumber: progress.currentColorNumber,
+            artwork: artwork,
+            progress: progress
+        )
+        handleColoringResult(result, artworkID: artworkID)
     }
 
     func applyColorTap(on regionID: String?, artworkID: String) {
         guard let artwork = try? dependencies.artworkRepository.artwork(id: artworkID) else { return }
         let progress = ensureProgress(for: artwork)
         let result = ColoringEngine.applyTap(on: regionID, selectedNumber: progress.currentColorNumber, artwork: artwork, progress: progress)
-        updateProgress(result.progress, for: artworkID)
-        highlightedRegionID = nil
-        lastIncorrectNumber = nil
+        handleColoringResult(result, artworkID: artworkID)
+    }
 
+    func updateSVGRegionMap(_ regionColorNumbers: [String: Int], artworkID: String) {
+        guard let artwork = try? dependencies.artworkRepository.artwork(id: artworkID) else { return }
+        var progress = ensureProgress(for: artwork)
+        guard progress.regionColorNumbers != regionColorNumbers else { return }
+        progress.regionColorNumbers = regionColorNumbers
+        progress.remainingCounts = ColoringEngine.remainingCounts(artwork: artwork, progress: progress)
+        progress.completionPercentage = ColoringEngine.completionPercentage(artwork: artwork, progress: progress)
+        if progress.currentColorNumber == nil {
+            progress.currentColorNumber = progress.remainingCounts?
+                .filter { _, value in value > 0 }
+                .map(\.key)
+                .min()
+        }
+        updateProgress(progress, for: artworkID)
+    }
+
+    private func handleColoringResult(_ result: ColoringActionResult, artworkID: String) {
         switch result.feedback {
         case .filled:
-            enqueueSnackbar(
-                SnackbarMessage(
-                    style: .success,
-                    title: "snackbar.saved.title".localized,
-                    message: "snackbar.saved.message".localized,
-                    actionTitle: nil,
-                    actionKind: nil
-                )
-            )
+            updateProgress(result.progress, for: artworkID)
+            highlightedRegionID = nil
+            if lastIncorrectNumber != nil { lastIncorrectNumber = nil }
         case .completed:
+            updateProgress(result.progress, for: artworkID)
+            highlightedRegionID = nil
+            if lastIncorrectNumber != nil { lastIncorrectNumber = nil }
             path.append(.completion(artworkID))
             enqueueSnackbar(
                 SnackbarMessage(
@@ -567,7 +524,7 @@ final class AppCoordinator: ObservableObject {
                 )
             )
         case .wrongColor(let expected):
-            lastIncorrectNumber = expected
+            if lastIncorrectNumber != expected { lastIncorrectNumber = expected }
         case .alreadyFilled, .missingColorSelection:
             break
         }
@@ -575,14 +532,6 @@ final class AppCoordinator: ObservableObject {
 
     func undoColoring(for artworkID: String) {
         guard let artwork = try? dependencies.artworkRepository.artwork(id: artworkID) else { return }
-        if let sessionID = progressByArtworkID[artworkID]?.sessionID {
-            Task {
-                if let updated = try? await dependencies.coloringSessionService.undo(sessionID: sessionID) {
-                    updateProgress(updated, for: artworkID)
-                }
-            }
-            return
-        }
         let updated = ColoringEngine.undo(artwork: artwork, progress: ensureProgress(for: artwork))
         updateProgress(updated, for: artworkID)
     }
@@ -683,10 +632,6 @@ final class AppCoordinator: ObservableObject {
             .sorted { ($0.progress.completedAt ?? .distantPast) > ($1.progress.completedAt ?? .distantPast) }
     }
 
-    func searchResults() -> [Artwork] {
-        dependencies.artworkRepository.search(query: searchQuery, filter: filterState)
-    }
-
     func artworks(for category: ArtworkCategory) -> [Artwork] {
         dependencies.artworkRepository.artworks(for: category, filter: filterState)
     }
@@ -733,6 +678,61 @@ final class AppCoordinator: ObservableObject {
         premiumState = remotePremiumState
         AppLocalizer.setLanguage(settings.localeCode)
         persistSettings(syncRemote: false)
+    }
+
+    private func scheduleSearch(debounce: Bool = true) {
+        searchTask?.cancel()
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else {
+            searchResults = []
+            searchLoadError = nil
+            isSearching = false
+            return
+        }
+
+        let filter = filterState
+        searchLoadError = nil
+        searchResults = []
+        isSearching = true
+        searchTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            if debounce {
+                do {
+                    try await Task.sleep(for: .milliseconds(300))
+                } catch {
+                    return
+                }
+            }
+            guard !Task.isCancelled else { return }
+            guard self.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines) == query else { return }
+            guard self.dependencies.networkMonitor.isConnected else {
+                self.searchResults = []
+                self.searchLoadError = .offline
+                self.isSearching = false
+                return
+            }
+
+            do {
+                let results = try await self.dependencies.artworkRepository.search(query: query, filter: filter)
+                guard !Task.isCancelled else { return }
+                guard self.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines) == query else { return }
+                self.searchResults = results
+                self.searchLoadError = nil
+                self.isSearching = false
+            } catch is CancellationError {
+                return
+            } catch let error as AppError {
+                guard !Task.isCancelled else { return }
+                self.searchResults = []
+                self.searchLoadError = error
+                self.isSearching = false
+            } catch {
+                guard !Task.isCancelled else { return }
+                self.searchResults = []
+                self.searchLoadError = .persistenceFailure
+                self.isSearching = false
+            }
+        }
     }
 
     private func refreshDailyRewardsIfNeeded() async {
@@ -798,9 +798,13 @@ final class AppCoordinator: ObservableObject {
     }
 
     private func persistProgress() {
-        let snapshot = progressByArtworkID
-        Task {
-            try? await dependencies.progressRepository.saveProgress(snapshot)
+        pendingPersistTask?.cancel()
+        pendingPersistTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            guard !Task.isCancelled else { return }
+            guard let self else { return }
+            let snapshot = await self.progressByArtworkID
+            try? await self.dependencies.progressRepository.saveProgress(snapshot)
         }
     }
 
